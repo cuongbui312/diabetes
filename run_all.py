@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 
 STEPS = {
     "pipeline": [                      # Pair A — data engineering
+        "pipeline/00_download.py",     # skipped when data/raw/ already has the files
         "pipeline/01_profile.py",
         "pipeline/02_integrate.py",
         "pipeline/03_clean.py",

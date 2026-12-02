@@ -16,8 +16,13 @@ Tab 2 "HbA1c testing"
 
 Reads the DuckDB star schema built by pipeline/05_load_star.py, and the adjusted
 odds ratios from results/regression_hba1c_by_diag.csv (analysis/03_regression.py).
+If the warehouse does not exist yet (e.g. on Streamlit Community Cloud, where data/
+is not in git), the app builds it once on start-up: download from UCI, then
+pipeline steps 02, 03 and 05.
+
 Run      : streamlit run dashboard/app.py
 """
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,8 +32,12 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
+PIPELINE_DIR = Path(__file__).resolve().parents[1] / "pipeline"
+sys.path.insert(0, str(PIPELINE_DIR))
 from common import RESULTS_DIR, WAREHOUSE_PATH, wilson_ci  # noqa: E402
+
+# Pipeline steps needed to build the warehouse from nothing
+BUILD_STEPS = ["00_download.py", "02_integrate.py", "03_clean.py", "05_load_star.py"]
 
 BLUE, GREY, INK = "#0072B2", "#9A9A9A", "#222222"     # Okabe-Ito blue + neutral grey
 
@@ -69,8 +78,19 @@ BREAKDOWNS = {**FILTERS,
 # ---------------------------------------------------------------------------
 # Data access
 # ---------------------------------------------------------------------------
+@st.cache_resource(show_spinner="First start: downloading the data from UCI and building the "
+                                "warehouse (about 30 seconds) ...")
+def build_warehouse_if_missing() -> None:
+    """Run the pipeline steps once if data/warehouse.duckdb does not exist."""
+    if WAREHOUSE_PATH.exists():
+        return
+    for step in BUILD_STEPS:
+        subprocess.run([sys.executable, str(PIPELINE_DIR / step)], check=True, cwd=PIPELINE_DIR.parent)
+
+
 @st.cache_resource
 def connect() -> duckdb.DuckDBPyConnection:
+    build_warehouse_if_missing()
     return duckdb.connect(str(WAREHOUSE_PATH), read_only=True)
 
 

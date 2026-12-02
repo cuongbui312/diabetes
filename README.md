@@ -22,8 +22,8 @@ uv venv --python 3.11 .venv          # or: python3.11 -m venv .venv
 source .venv/bin/activate
 uv pip install -r requirements.txt   # or: pip install -r requirements.txt
 
-# 2. Put the raw files (Google Drive / UCI) in data/raw/
-#    data/raw/diabetic_data.csv   data/raw/IDS_mapping.csv
+# 2. Raw data: downloaded automatically from UCI by step 00 (checksum-verified)
+#    into data/raw/ — or copy diabetic_data.csv and IDS_mapping.csv there yourself
 
 # 3. Run everything (about 2 minutes)
 python run_all.py                    # or one part: python run_all.py pipeline|analysis|viz
@@ -31,6 +31,15 @@ python run_all.py                    # or one part: python run_all.py pipeline|a
 # 4. Open the dashboard
 streamlit run dashboard/app.py
 ```
+
+## Online dashboard (Streamlit Community Cloud)
+
+The dashboard is deployed from this repository: branch `main`, main file
+`dashboard/app.py`, Python 3.11. The cloud installs `dashboard/requirements.txt`
+(dashboard packages only). Because `data/` is not in git, the app builds the
+warehouse itself on its first start: it downloads the data from UCI, checks it
+against the checksums, then runs pipeline steps 02, 03 and 05. This takes about
+one minute. After that it is cached.
 
 ## How the project is organised
 
@@ -46,6 +55,7 @@ pipeline/  (Pair A: data engineering)
   groupings.py             category groupings shared by the star schema and the features
   lookups/                 reference tables we built: ICD-9 groups, drug classes
   sql/                     star schema DDL + example OLAP queries
+  00_download.py           download raw data from UCI (checksum-verified)
   01_profile.py            profile the raw data              -> docs/quality/profile_summary.md
   02_integrate.py          decode IDs, ICD-9 groups, drugs    -> data/cleaned/encounters_decoded.parquet
   03_clean.py              cleaning rules R1-R6              -> data/cleaned/encounters_clean.parquet
@@ -64,7 +74,9 @@ analysis/  (Pair B: statistics; every script writes CSVs to results/)
   07_risk_model.py         risk model: AUC, calibration, cut-offs
 
 viz/make_charts.py         (Pair C) all static figures -> viz/figures/, viz/captions.md
-dashboard/app.py           (Pair C) Streamlit dashboard on the star schema
+dashboard/app.py           (Pair C) Streamlit dashboard on the star schema (2 tabs)
+dashboard/requirements.txt packages for the cloud deployment
+.streamlit/config.toml     Streamlit theme / settings
 report/                    report, slide outline
 docs/                      data dictionary, star schema diagram, OLAP examples, quality reports
 run_all.py                 runs every step in order

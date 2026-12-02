@@ -1,0 +1,7 @@
+# Streamlit settings (used locally and on Streamlit Community Cloud)
+[theme]
+base = "light"
+primaryColor = "#0072B2"      # Okabe-Ito blue, same as the charts
+
+[browser]
+gatherUsageStats = false
