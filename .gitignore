@@ -14,3 +14,6 @@ __pycache__/
 # Row-level outputs (one row per encounter / patient): keep out of git like data/
 results/predicted_risk.csv
 results/propensity_scores.csv
+
+# Intermediate file of report/build_pdf.py
+report/report_print.html

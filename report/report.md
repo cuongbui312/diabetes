@@ -45,6 +45,10 @@ Full profile: `docs/quality/profile_summary.md`.
 
 ---
 
+![Figure 0. Exploratory overview of the cleaned encounters: age, length of stay, outcome and HbA1c testing.](../viz/figures/fig0_eda_overview.png)
+
+*Figure 0. Exploratory overview of the cleaned encounters: age, length of stay, outcome and HbA1c testing.*
+
 ## 2. Data management process (Pair A)
 
 ### 2.1 Collection and storage: data lake zones
@@ -93,6 +97,10 @@ file, so `read_ids_mapping()` in `pipeline/common.py` splits it before joining.
 - **Automated rules.** A pandera schema (`pipeline/04_quality.py`) checks the cleaned table and
   stops the pipeline if a rule fails. Rules include no deceased or hospice patients, valid
   categories, length of stay within 1–14 days, and `readmit_30` matching `readmitted`.
+
+![Figure 1. Missing values and data quality before and after cleaning. User: data team · Question: which variables can we trust? · Decision: drop weight; Missing category + MICE check.](../viz/figures/fig1_missingness_quality.png)
+
+*Figure 1. Missing values and data quality before and after cleaning. User: data team · Question: which variables can we trust? · Decision: drop weight; Missing category + MICE check.*
 
 ### 2.5 Storage (OLAP): star schema
 - **Tables.** One fact table (`fact_encounter`, 99,340 rows), six dimensions (patient,
@@ -171,6 +179,8 @@ for the following, in the first-encounter sample (n = 69,987):
 - length of stay, lab tests, procedures, medications and number of diagnoses
 - prior outpatient, emergency and inpatient visits
 
+**Results.**
+
 - **Interaction.** The interaction improves the model (likelihood-ratio test χ² = 20.0,
   df = 8, p = 0.011). As Strack et al. found, the association between HbA1c testing and
   readmission **depends on the primary diagnosis**.
@@ -198,6 +208,10 @@ for the following, in the first-encounter sample (n = 69,987):
   dispersion 2.00), so a negative binomial model was used (AIC 65,207 vs 73,822 for Poisson).
   Patients tested for HbA1c had 36% fewer prior admissions (IRR 0.64, 0.60–0.69). Each extra
   diagnosis is linked to 14% more prior admissions (IRR 1.14).
+
+![Figure 2. 30-day readmission by primary diagnosis, HbA1c tested vs not (95% CI), with the adjusted OR of testing. User: diabetes care lead · Question: is testing linked to lower readmission, for which diagnoses? · Decision: where to start routine HbA1c testing.](../viz/figures/fig2_readmission_diag_hba1c.png)
+
+*Figure 2. 30-day readmission by primary diagnosis, HbA1c tested vs not (95% CI), with the adjusted OR of testing. User: diabetes care lead · Question: is testing linked to lower readmission, for which diagnoses? · Decision: where to start routine HbA1c testing.*
 
 ### 3.5 Missing data (`analysis/04_missing_data.py`)
 - **Mechanism.**
@@ -240,6 +254,10 @@ simpler *Missing* category in the main models.
   than a laptop has in statsmodels for 70,000 random effects. R `lme4::glmer` would be the
   tool for it.
 
+![Figure 3. Odds ratios of key risk factors under four methods (naive, first encounter, GEE, MICE). User: clinical team · Question: which risk factors are robust? · Decision: discharge checklist.](../viz/figures/fig3_forest_plot.png)
+
+*Figure 3. Odds ratios of key risk factors under four methods (naive, first encounter, GEE, MICE). User: clinical team · Question: which risk factors are robust? · Decision: discharge checklist.*
+
 ### 3.7 Efficiency of treatment: medication change (`analysis/06_treatment_effect.py`)
 - **Question.** Among first-encounter patients receiving diabetes medication (n = 53,302;
   59.1% had a change), is changing the medication associated with readmission?
@@ -264,6 +282,10 @@ simpler *Missing* category in the main models.
   itself, is associated with fewer or more readmissions**. This is an association adjusted
   for measured confounders, not a causal effect.
 
+![Figure 4. Covariate balance before and after IPTW (Love plot) and crude vs adjusted readmission rates. User: clinician · Question: does a medication change help? · Decision: medication review at discharge.](../viz/figures/fig4_love_plot_treatment.png)
+
+*Figure 4. Covariate balance before and after IPTW (Love plot) and crude vs adjusted readmission rates. User: clinician · Question: does a medication change help? · Decision: medication review at discharge.*
+
 ### 3.8 Risk model (`analysis/07_risk_model.py`)
 - **Method.** Logistic regression trained on 70% of patients and tested on the other 30%. The
   split is by patient, so no patient appears in both sets.
@@ -276,6 +298,10 @@ simpler *Missing* category in the main models.
 
 ---
 
+![Figure 6. Calibration of the risk model by decile and the sensitivity / PPV trade-off of flagging cut-offs. User: discharge team · Question: whom to flag? · Decision: choose the cut-off by nurse capacity.](../viz/figures/fig6_risk_calibration.png)
+
+*Figure 6. Calibration of the risk model by decile and the sensitivity / PPV trade-off of flagging cut-offs. User: discharge team · Question: whom to flag? · Decision: choose the cut-off by nurse capacity.*
+
 ## 4. Visualization and communication (Pair C)
 
 Every figure states its **User · Question · Decision** (`viz/captions.md`).
@@ -287,8 +313,8 @@ Every figure states its **User · Question · Decision** (`viz/captions.md`).
 | 2 | `fig2_readmission_diag_hba1c.png` | Diabetes care lead → is testing linked to lower readmission, for which diagnoses? → routine HbA1c testing, starting where the link is clear |
 | 3 | `fig3_forest_plot.png` | Clinical team → which risk factors are robust? → discharge checklist |
 | 4 | `fig4_love_plot_treatment.png` | Clinician → does a medication change help after adjustment? → medication review |
-| 5a | `dashboard/app.py`, tab *Readmission hotspots* | Quality manager → where are readmissions concentrated? → where to assign transition nurses |
-| 5b | `dashboard/app.py`, tab *HbA1c testing* | Diabetes care lead → is testing linked to lower readmission, for whom, and where is testing rare? → where to start routine HbA1c testing |
+| 5a | `dashboard/app.py`, tab *Readmission hotspots* (Fig. 5a) | Quality manager → where are readmissions concentrated? → where to assign transition nurses |
+| 5b | `dashboard/app.py`, tab *HbA1c testing* (Fig. 5b) | Diabetes care lead → is testing linked to lower readmission, for whom, and where is testing rare? → where to start routine HbA1c testing |
 | 6 | `fig6_risk_calibration.png` | Discharge team → whom to flag? → risk cut-off chosen by nurse capacity |
 | 7 | `fig7_story_slide.png` | Management → what is the one takeaway? → approve the protocol |
 
@@ -321,6 +347,14 @@ Every figure states its **User · Question · Decision** (`viz/captions.md`).
 
 ---
 
+![Figure 5a. Dashboard, tab Readmission hotspots. User: quality manager · Question: where are readmissions concentrated? · Decision: where to assign care-transition nurses.](../viz/figures/fig5a_dashboard_hotspots.png)
+
+*Figure 5a. Dashboard, tab Readmission hotspots. User: quality manager · Question: where are readmissions concentrated? · Decision: where to assign care-transition nurses.*
+
+![Figure 5b. Dashboard, tab HbA1c testing. User: diabetes care lead · Question: where is testing rare, and where is it linked to fewer readmissions? · Decision: where to start routine testing.](../viz/figures/fig5b_dashboard_hba1c.png)
+
+*Figure 5b. Dashboard, tab HbA1c testing. User: diabetes care lead · Question: where is testing rare, and where is it linked to fewer readmissions? · Decision: where to start routine testing.*
+
 ## 5. Findings and recommendations
 
 1. **Prior admissions and discharge destination are the strongest and most robust risk
@@ -347,6 +381,10 @@ Every figure states its **User · Question · Decision** (`viz/captions.md`).
 4. **The risk score is well calibrated but only moderately discriminating** (AUC 0.66).
    - → Use it to rank patients for limited nurse capacity (for example the top 20%), not as a
      yes/no diagnostic.
+
+![Figure 7. Storytelling slide. User: hospital management · Question: what is the one takeaway? · Decision: approve a care-transition protocol for patients with 2+ prior admissions.](../viz/figures/fig7_story_slide.png)
+
+*Figure 7. Storytelling slide. User: hospital management · Question: what is the one takeaway? · Decision: approve a care-transition protocol for patients with 2+ prior admissions.*
 
 ## 6. Limitations
 - **Observational design.** Unmeasured confounding remains: disease severity, adherence and

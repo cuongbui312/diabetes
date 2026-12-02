@@ -196,7 +196,9 @@ with tab_hotspots:
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Encounters", f"{int(kpi['n']):,}")
     c2.metric("Readmitted < 30 days", f"{rate:.1%}",
-              delta=f"{100 * (rate - overall_rate):+.1f} pts vs all", delta_color="inverse",
+              # compare with all encounters only when a filter is set (otherwise it is always 0)
+              delta=f"{100 * (rate - overall_rate):+.1f} pts vs all" if where else None,
+              delta_color="inverse",
               help=f"95% CI {low:.1%}–{high:.1%}")
     c3.metric("HbA1c tested", f"{kpi['tested']:.1%}")
     c4.metric("Mean length of stay", f"{kpi['los']:.1f} days")
