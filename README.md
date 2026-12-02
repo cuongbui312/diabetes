@@ -6,10 +6,14 @@ medicine.
 > Which diabetic inpatients are at high risk of 30-day readmission, and is in-hospital diabetes
 > management (HbA1c testing, medication changes) associated with lower readmission?
 
+**Live demo:** https://hust-diabetes.streamlit.app (interactive dashboard)
+
+**Report (PDF):** [report/Diabetes_Readmission_Report.pdf](report/Diabetes_Readmission_Report.pdf)
+
 **Main outputs**
-- Report: [report/report.md](report/report.md)
+- Report source: [report/report.md](report/report.md). Rebuild the PDF with `python report/build_pdf.py`.
 - Figures: [viz/figures/](viz/figures/), with captions in [viz/captions.md](viz/captions.md)
-- Dashboard: [dashboard/app.py](dashboard/app.py)
+- Dashboard code: [dashboard/app.py](dashboard/app.py)
 - Slide outline: [report/slides.md](report/slides.md)
 - Project rules: [CLAUDE.md](CLAUDE.md)
 - Original plan: [documents/Diabetes130_Project_Plan.pdf](documents/Diabetes130_Project_Plan.pdf)
@@ -34,7 +38,7 @@ streamlit run dashboard/app.py
 
 ## Online dashboard (Streamlit Community Cloud)
 
-The dashboard is deployed from this repository: branch `main`, main file
+The dashboard is deployed at https://hust-diabetes.streamlit.app from this repository: branch `main`, main file
 `dashboard/app.py`, Python 3.11. The cloud installs `dashboard/requirements.txt`
 (dashboard packages only). Because `data/` is not in git, the app builds the
 warehouse itself on its first start: it downloads the data from UCI, checks it
