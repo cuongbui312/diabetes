@@ -1,0 +1,12 @@
+measure,value
+encounters,99340.0
+patients,69987.0
+patients with 2+ encounters,16341.0
+share of encounters from patients with 2+ encounters,0.459976
+max encounters per patient,40.0
+within-patient correlation rho (exchangeable),0.04067
+median SE ratio GEE exchangeable / naive (all terms),1.028983
+SE ratio GEE / naive: number_inpatient,1.060046
+SE ratio GEE / naive: hba1c_tested,1.027315
+"readmission rate, all encounters",0.113892
+"readmission rate, first encounters",0.089802

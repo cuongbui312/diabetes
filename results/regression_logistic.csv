@@ -1,0 +1,95 @@
+model,term,OR,ci_low,ci_high,p,se
+logistic_interaction,diag_group: Respiratory,0.796523,0.718696,0.882777,1.4e-05,0.052459
+logistic_interaction,diag_group: Digestive,0.891326,0.797125,0.99666,0.043522,0.05699
+logistic_interaction,diag_group: Diabetes,1.074665,0.948328,1.217834,0.259106,0.063809
+logistic_interaction,diag_group: Injury,0.992741,0.886134,1.112174,0.899978,0.057961
+logistic_interaction,diag_group: Musculoskeletal,0.783134,0.680441,0.901325,0.000653,0.071717
+logistic_interaction,diag_group: Genitourinary,0.891291,0.772871,1.027855,0.113596,0.072735
+logistic_interaction,diag_group: Neoplasms,0.978131,0.835598,1.144977,0.783187,0.080356
+logistic_interaction,diag_group: Other,0.91133,0.831556,0.998756,0.046967,0.046739
+logistic_interaction,age_group: <40,0.805189,0.704972,0.919652,0.001398,0.067817
+logistic_interaction,age_group: 40-59,0.810523,0.75693,0.867911,0.0,0.034904
+logistic_interaction,age_group: 80+,0.957632,0.8917,1.028439,0.234252,0.036396
+logistic_interaction,gender: Male,1.028289,0.974616,1.084917,0.307765,0.027351
+logistic_interaction,race_cat: AfricanAmerican,1.022948,0.951769,1.09945,0.537517,0.036797
+logistic_interaction,race_cat: Hispanic,0.976489,0.806181,1.182775,0.807767,0.097785
+logistic_interaction,race_cat: Asian,0.996798,0.719546,1.38088,0.984613,0.166293
+logistic_interaction,race_cat: Other,0.811028,0.642406,1.02391,0.078192,0.118921
+logistic_interaction,race_cat: Missing,0.842468,0.705662,1.005798,0.057958,0.09041
+logistic_interaction,admission_type_group: Urgent,1.057302,0.959699,1.164832,0.259508,0.049417
+logistic_interaction,admission_type_group: Elective,0.981195,0.875085,1.100172,0.745104,0.058394
+logistic_interaction,admission_type_group: Other / unknown,1.02132,0.906659,1.150482,0.728437,0.060759
+logistic_interaction,admission_source_group: Referral,1.021685,0.926267,1.126932,0.668035,0.050024
+logistic_interaction,admission_source_group: Transfer,0.844654,0.749343,0.952087,0.005715,0.061088
+logistic_interaction,admission_source_group: Other / unknown,0.94009,0.813105,1.086908,0.404055,0.07404
+logistic_interaction,discharge_group: Home with health service,1.218706,1.117805,1.328715,7e-06,0.044094
+logistic_interaction,discharge_group: Care facility (SNF/ICF/nursing),1.79979,1.66082,1.950388,0.0,0.041
+logistic_interaction,discharge_group: Other hospital / rehab,2.932005,2.681867,3.205473,0.0,0.045497
+logistic_interaction,discharge_group: Other / unknown,1.388649,1.230558,1.56705,0.0,0.061666
+logistic_interaction,specialty_group: Family/general practice,1.051256,0.934431,1.182686,0.405615,0.060105
+logistic_interaction,specialty_group: Cardiology,0.808035,0.701233,0.931103,0.00321,0.07233
+logistic_interaction,specialty_group: Surgery,0.864487,0.749065,0.997694,0.046422,0.073119
+logistic_interaction,specialty_group: Emergency/trauma,0.809087,0.701552,0.933104,0.003597,0.072762
+logistic_interaction,specialty_group: Other,0.947072,0.848148,1.057534,0.333976,0.056287
+logistic_interaction,specialty_group: Missing,0.968812,0.896022,1.047516,0.426567,0.039851
+logistic_interaction,hba1c_tested,1.018204,0.905932,1.144389,0.762166,0.059609
+logistic_interaction,hba1c_tested x diag_group: Respiratory,0.725659,0.567505,0.927887,0.010567,0.125426
+logistic_interaction,hba1c_tested x diag_group: Digestive,0.954956,0.708088,1.287892,0.762634,0.152603
+logistic_interaction,hba1c_tested x diag_group: Diabetes,0.782545,0.620544,0.986839,0.038274,0.118347
+logistic_interaction,hba1c_tested x diag_group: Injury,0.587212,0.413153,0.834602,0.002998,0.179375
+logistic_interaction,hba1c_tested x diag_group: Musculoskeletal,1.091149,0.746001,1.595983,0.652989,0.194013
+logistic_interaction,hba1c_tested x diag_group: Genitourinary,1.135727,0.813367,1.585847,0.454941,0.170332
+logistic_interaction,hba1c_tested x diag_group: Neoplasms,1.025611,0.649434,1.619682,0.913624,0.233138
+logistic_interaction,hba1c_tested x diag_group: Other,0.955605,0.780786,1.169565,0.659561,0.103085
+logistic_interaction,time_in_hospital,1.017792,1.007089,1.028608,0.001077,0.005394
+logistic_interaction,num_lab_procedures,1.001676,1.000092,1.003262,0.038051,0.000807
+logistic_interaction,num_procedures,0.990243,0.972451,1.00836,0.289152,0.00925
+logistic_interaction,num_medications,1.003987,0.999893,1.008098,0.056306,0.002085
+logistic_interaction,number_diagnoses,1.027943,1.012021,1.044117,0.00054,0.007965
+logistic_interaction,number_outpatient,0.993992,0.970788,1.01775,0.617036,0.012051
+logistic_interaction,number_emergency,1.083221,1.039214,1.129091,0.000158,0.021161
+logistic_interaction,number_inpatient,1.406495,1.362117,1.452318,0.0,0.016358
+logistic_hba1c_group,hba1c_group: Below 8%,0.922996,0.840302,1.013829,0.094291,0.047891
+logistic_hba1c_group,"hba1c_group: Above 8%, no med change",0.87253,0.737451,1.032351,0.112072,0.085817
+logistic_hba1c_group,"hba1c_group: Above 8%, med changed",0.956409,0.849029,1.077369,0.463246,0.060762
+logistic_hba1c_group,diag_group: Respiratory,0.753045,0.685263,0.827533,0.0,0.048125
+logistic_hba1c_group,diag_group: Digestive,0.880099,0.793144,0.976587,0.016114,0.053077
+logistic_hba1c_group,diag_group: Diabetes,1.006717,0.902672,1.122755,0.904265,0.05566
+logistic_hba1c_group,diag_group: Injury,0.931959,0.837071,1.037603,0.198371,0.054787
+logistic_hba1c_group,diag_group: Musculoskeletal,0.785279,0.687711,0.896689,0.000356,0.06769
+logistic_hba1c_group,diag_group: Genitourinary,0.90684,0.796405,1.032587,0.139954,0.066255
+logistic_hba1c_group,diag_group: Neoplasms,0.973089,0.838838,1.128827,0.718738,0.075745
+logistic_hba1c_group,diag_group: Other,0.902322,0.829845,0.981129,0.016133,0.042722
+logistic_hba1c_group,age_group: <40,0.803502,0.703418,0.917825,0.001267,0.067873
+logistic_hba1c_group,age_group: 40-59,0.810052,0.756438,0.867466,0.0,0.034938
+logistic_hba1c_group,age_group: 80+,0.957106,0.891211,1.027874,0.228363,0.036395
+logistic_hba1c_group,gender: Male,1.028211,0.974553,1.084823,0.308989,0.027346
+logistic_hba1c_group,race_cat: AfricanAmerican,1.023022,0.951849,1.099516,0.536152,0.036791
+logistic_hba1c_group,race_cat: Hispanic,0.974895,0.804908,1.180781,0.794796,0.097758
+logistic_hba1c_group,race_cat: Asian,0.993187,0.716915,1.375924,0.967211,0.16631
+logistic_hba1c_group,race_cat: Other,0.811457,0.642806,1.024356,0.078828,0.118874
+logistic_hba1c_group,race_cat: Missing,0.842825,0.705944,1.006248,0.058613,0.090422
+logistic_hba1c_group,admission_type_group: Urgent,1.055817,0.958366,1.163177,0.271646,0.049409
+logistic_hba1c_group,admission_type_group: Elective,0.976545,0.870965,1.094924,0.684334,0.058378
+logistic_hba1c_group,admission_type_group: Other / unknown,1.018284,0.903987,1.147032,0.765491,0.060745
+logistic_hba1c_group,admission_source_group: Referral,1.022409,0.926929,1.127724,0.65773,0.050021
+logistic_hba1c_group,admission_source_group: Transfer,0.843633,0.748457,0.950912,0.005368,0.061074
+logistic_hba1c_group,admission_source_group: Other / unknown,0.943962,0.816451,1.091388,0.436055,0.074042
+logistic_hba1c_group,discharge_group: Home with health service,1.219393,1.118448,1.329449,7e-06,0.044088
+logistic_hba1c_group,discharge_group: Care facility (SNF/ICF/nursing),1.797993,1.659168,1.948434,0.0,0.040998
+logistic_hba1c_group,discharge_group: Other hospital / rehab,2.939659,2.688928,3.21377,0.0,0.045486
+logistic_hba1c_group,discharge_group: Other / unknown,1.389709,1.231473,1.568278,0.0,0.061676
+logistic_hba1c_group,specialty_group: Family/general practice,1.050349,0.933642,1.181645,0.41369,0.060095
+logistic_hba1c_group,specialty_group: Cardiology,0.806622,0.700015,0.929463,0.002965,0.072324
+logistic_hba1c_group,specialty_group: Surgery,0.864265,0.748894,0.997409,0.045993,0.073104
+logistic_hba1c_group,specialty_group: Emergency/trauma,0.807095,0.69979,0.930855,0.003236,0.072788
+logistic_hba1c_group,specialty_group: Other,0.945094,0.846435,1.055252,0.315427,0.056251
+logistic_hba1c_group,specialty_group: Missing,0.968102,0.895366,1.046746,0.415927,0.03985
+logistic_hba1c_group,time_in_hospital,1.018073,1.007374,1.028884,0.00089,0.00539
+logistic_hba1c_group,num_lab_procedures,1.001701,1.000118,1.003286,0.035169,0.000807
+logistic_hba1c_group,num_procedures,0.990462,0.972672,1.008578,0.300051,0.009248
+logistic_hba1c_group,num_medications,1.003861,0.999763,1.007976,0.064859,0.002087
+logistic_hba1c_group,number_diagnoses,1.028267,1.012342,1.044443,0.000465,0.007964
+logistic_hba1c_group,number_outpatient,0.993897,0.970711,1.017637,0.61123,0.012043
+logistic_hba1c_group,number_emergency,1.083564,1.03963,1.129356,0.000145,0.021118
+logistic_hba1c_group,number_inpatient,1.406874,1.362528,1.452663,0.0,0.016341

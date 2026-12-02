@@ -1,0 +1,16 @@
+# Data is never committed — share it via Google Drive (see CLAUDE.md)
+data/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
+
+# Row-level outputs (one row per encounter / patient): keep out of git like data/
+results/predicted_risk.csv
+results/propensity_scores.csv

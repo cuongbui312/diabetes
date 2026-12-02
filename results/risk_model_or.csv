@@ -1,0 +1,48 @@
+model,term,OR,ci_low,ci_high,p,se
+risk_model_logistic,diag_group: Respiratory,0.814492,0.749752,0.884821,1e-06,0.042257
+risk_model_logistic,diag_group: Digestive,0.917212,0.83551,1.006903,0.069454,0.047601
+risk_model_logistic,diag_group: Diabetes,1.065685,0.968953,1.172073,0.190079,0.04855
+risk_model_logistic,diag_group: Injury,0.914005,0.826944,1.010231,0.078297,0.051072
+risk_model_logistic,diag_group: Musculoskeletal,0.803738,0.70546,0.915706,0.001026,0.066543
+risk_model_logistic,diag_group: Genitourinary,0.896376,0.796623,1.00862,0.06916,0.060194
+risk_model_logistic,diag_group: Neoplasms,0.996958,0.859869,1.155904,0.967803,0.075475
+risk_model_logistic,diag_group: Other,0.963979,0.894204,1.0392,0.338591,0.038336
+risk_model_logistic,hba1c_group: Below 8%,0.909688,0.831593,0.995118,0.03875,0.045796
+risk_model_logistic,"hba1c_group: Above 8%, no med change",0.855693,0.730626,1.002169,0.053226,0.080619
+risk_model_logistic,"hba1c_group: Above 8%, med changed",0.906336,0.807084,1.017794,0.09653,0.059176
+risk_model_logistic,age_group: <40,0.912033,0.813791,1.022135,0.113316,0.05815
+risk_model_logistic,age_group: 40-59,0.855897,0.804637,0.910423,1e-06,0.03151
+risk_model_logistic,age_group: 80+,0.985032,0.92256,1.051734,0.651895,0.03343
+risk_model_logistic,gender: Male,1.027072,0.978168,1.078421,0.283204,0.024891
+risk_model_logistic,race_cat: AfricanAmerican,1.020198,0.957072,1.087487,0.539481,0.032589
+risk_model_logistic,race_cat: Hispanic,1.018456,0.853936,1.214673,0.83879,0.089893
+risk_model_logistic,race_cat: Asian,1.064778,0.781085,1.451508,0.691335,0.158083
+risk_model_logistic,race_cat: Other,0.878895,0.709176,1.089231,0.238317,0.109472
+risk_model_logistic,race_cat: Missing,0.84738,0.70654,1.016295,0.074152,0.092741
+risk_model_logistic,admission_type_group: Urgent,1.034269,0.946265,1.130458,0.457701,0.045372
+risk_model_logistic,admission_type_group: Elective,0.972057,0.874588,1.080388,0.599091,0.05391
+risk_model_logistic,admission_type_group: Other / unknown,0.961089,0.853916,1.081714,0.510603,0.060325
+risk_model_logistic,admission_source_group: Referral,1.023154,0.934025,1.120788,0.622547,0.046502
+risk_model_logistic,admission_source_group: Transfer,0.899787,0.802422,1.008967,0.070733,0.058431
+risk_model_logistic,admission_source_group: Other / unknown,0.95671,0.830547,1.102038,0.539642,0.072152
+risk_model_logistic,discharge_group: Home with health service,1.185153,1.099456,1.277529,9e-06,0.038295
+risk_model_logistic,discharge_group: Care facility (SNF/ICF/nursing),1.465366,1.362389,1.576127,0.0,0.037177
+risk_model_logistic,discharge_group: Other hospital / rehab,2.461583,2.25721,2.684462,0.0,0.044223
+risk_model_logistic,discharge_group: Other / unknown,1.300851,1.165941,1.45137,2e-06,0.055863
+risk_model_logistic,specialty_group: Family/general practice,1.100236,0.987329,1.226056,0.083786,0.055244
+risk_model_logistic,specialty_group: Cardiology,0.7911,0.686762,0.911291,0.001165,0.072163
+risk_model_logistic,specialty_group: Surgery,0.911312,0.796824,1.042251,0.175158,0.068497
+risk_model_logistic,specialty_group: Emergency/trauma,0.898494,0.795902,1.01431,0.08358,0.06186
+risk_model_logistic,specialty_group: Other,1.025897,0.926645,1.135781,0.622376,0.051916
+risk_model_logistic,specialty_group: Missing,0.99932,0.928077,1.076032,0.985626,0.037736
+risk_model_logistic,diabetes_med,1.265458,1.157894,1.383014,0.0,0.045323
+risk_model_logistic,n_diabetes_drugs,0.919344,0.884536,0.955523,2e-05,0.019693
+risk_model_logistic,on_insulin,1.07926,1.013996,1.148725,0.016545,0.031826
+risk_model_logistic,time_in_hospital,1.009935,1.000369,1.019591,0.041753,0.004855
+risk_model_logistic,num_lab_procedures,1.000774,0.999323,1.002228,0.295806,0.000741
+risk_model_logistic,num_procedures,0.984143,0.9675,1.001073,0.066243,0.008702
+risk_model_logistic,num_medications,1.005699,1.001771,1.009641,0.004421,0.001996
+risk_model_logistic,number_diagnoses,1.040282,1.025078,1.055711,0.0,0.007512
+risk_model_logistic,number_outpatient,0.988089,0.969631,1.006898,0.21297,0.009621
+risk_model_logistic,number_emergency,1.042313,1.022346,1.06267,2.7e-05,0.009869
+risk_model_logistic,number_inpatient,1.299607,1.279773,1.319749,0.0,0.007847

@@ -1,0 +1,10 @@
+model,term,diag_group,OR,ci_low,ci_high,p,n,n_tested
+logistic_interaction,HbA1c tested | diag_group: Circulatory,Circulatory,1.018204,0.905932,1.144389,0.762166,21389,4078
+logistic_interaction,HbA1c tested | diag_group: Respiratory,Respiratory,0.738868,0.594178,0.918793,0.006496,9491,1865
+logistic_interaction,HbA1c tested | diag_group: Digestive,Digestive,0.97234,0.737086,1.282679,0.842676,6488,842
+logistic_interaction,HbA1c tested | diag_group: Diabetes,Diabetes,0.79679,0.650728,0.975638,0.027901,5748,2061
+logistic_interaction,HbA1c tested | diag_group: Injury,Injury,0.597902,0.428714,0.833857,0.002441,4694,577
+logistic_interaction,HbA1c tested | diag_group: Musculoskeletal,Musculoskeletal,1.111011,0.772662,1.597525,0.569964,4064,402
+logistic_interaction,HbA1c tested | diag_group: Genitourinary,Genitourinary,1.156401,0.8445,1.583498,0.364884,3441,536
+logistic_interaction,HbA1c tested | diag_group: Neoplasms,Neoplasms,1.04428,0.67057,1.62626,0.847965,2538,247
+logistic_interaction,HbA1c tested | diag_group: Other,Other,0.973,0.823082,1.150224,0.748509,12134,2238

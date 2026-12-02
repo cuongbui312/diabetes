@@ -1,0 +1,169 @@
+model,term,OR,ci_low,ci_high,p,se
+"(a) naive, all encounters",diag_group: Respiratory,0.807179,0.753214,0.865011,0.0,0.035305
+"(a) naive, all encounters",diag_group: Digestive,0.913619,0.845391,0.987353,0.022527,0.0396
+"(a) naive, all encounters",diag_group: Diabetes,1.055108,0.974651,1.142208,0.185002,0.04047
+"(a) naive, all encounters",diag_group: Injury,0.89842,0.826386,0.976732,0.012002,0.042641
+"(a) naive, all encounters",diag_group: Musculoskeletal,0.777958,0.697159,0.868123,7e-06,0.05595
+"(a) naive, all encounters",diag_group: Genitourinary,0.88633,0.803063,0.978231,0.01652,0.050336
+"(a) naive, all encounters",diag_group: Neoplasms,0.988377,0.874704,1.116823,0.851237,0.062337
+"(a) naive, all encounters",diag_group: Other,0.93682,0.879762,0.997579,0.041794,0.032062
+"(a) naive, all encounters",age_group: <40,0.950795,0.864711,1.045449,0.29739,0.048421
+"(a) naive, all encounters",age_group: 40-59,0.879999,0.835836,0.926495,1e-06,0.02627
+"(a) naive, all encounters",age_group: 80+,0.99067,0.938049,1.046242,0.736398,0.027847
+"(a) naive, all encounters",gender: Male,1.033001,0.991756,1.075961,0.118339,0.020789
+"(a) naive, all encounters",race_cat: AfricanAmerican,1.012052,0.959289,1.067716,0.661002,0.027318
+"(a) naive, all encounters",race_cat: Hispanic,1.003446,0.865763,1.163024,0.963562,0.075299
+"(a) naive, all encounters",race_cat: Asian,1.027205,0.790312,1.335108,0.840958,0.133763
+"(a) naive, all encounters",race_cat: Other,0.943979,0.791393,1.125986,0.521599,0.089956
+"(a) naive, all encounters",race_cat: Missing,0.832375,0.71377,0.970689,0.019321,0.078431
+"(a) naive, all encounters",admission_type_group: Urgent,1.042019,0.966828,1.123058,0.281416,0.038212
+"(a) naive, all encounters",admission_type_group: Elective,0.984807,0.901235,1.07613,0.735095,0.045246
+"(a) naive, all encounters",admission_type_group: Other / unknown,0.990652,0.898176,1.092649,0.851,0.05
+"(a) naive, all encounters",admission_source_group: Referral,0.999533,0.925907,1.079013,0.99045,0.039038
+"(a) naive, all encounters",admission_source_group: Transfer,0.870026,0.78992,0.958256,0.004725,0.049282
+"(a) naive, all encounters",admission_source_group: Other / unknown,0.933792,0.830491,1.049942,0.252118,0.059816
+"(a) naive, all encounters",discharge_group: Home with health service,1.206458,1.133051,1.284622,0.0,0.032029
+"(a) naive, all encounters",discharge_group: Care facility (SNF/ICF/nursing),1.490289,1.402453,1.583626,0.0,0.030994
+"(a) naive, all encounters",discharge_group: Other hospital / rehab,2.46292,2.291457,2.647212,0.0,0.036817
+"(a) naive, all encounters",discharge_group: Other / unknown,1.307363,1.194542,1.43084,0.0,0.046047
+"(a) naive, all encounters",specialty_group: Family/general practice,1.046217,0.954975,1.146176,0.331832,0.046557
+"(a) naive, all encounters",specialty_group: Cardiology,0.771522,0.685493,0.868349,1.7e-05,0.060321
+"(a) naive, all encounters",specialty_group: Surgery,0.895368,0.800585,1.001371,0.052872,0.057088
+"(a) naive, all encounters",specialty_group: Emergency/trauma,0.85751,0.774259,0.949713,0.003176,0.052106
+"(a) naive, all encounters",specialty_group: Other,0.994169,0.91294,1.082625,0.893025,0.043489
+"(a) naive, all encounters",specialty_group: Missing,0.995059,0.935481,1.05843,0.875043,0.031501
+"(a) naive, all encounters",hba1c_tested,0.877369,0.827525,0.930215,1.2e-05,0.029841
+"(a) naive, all encounters",time_in_hospital,1.006757,0.998741,1.014837,0.098732,0.004079
+"(a) naive, all encounters",num_lab_procedures,1.001096,0.999886,1.002307,0.07597,0.000617
+"(a) naive, all encounters",num_procedures,0.982714,0.968822,0.996806,0.016379,0.007264
+"(a) naive, all encounters",num_medications,1.007119,1.003923,1.010326,1.2e-05,0.001622
+"(a) naive, all encounters",number_diagnoses,1.038582,1.025898,1.051423,0.0,0.006269
+"(a) naive, all encounters",number_outpatient,0.991926,0.976918,1.007165,0.297341,0.007779
+"(a) naive, all encounters",number_emergency,1.040908,1.023389,1.058728,4e-06,0.008661
+"(a) naive, all encounters",number_inpatient,1.308546,1.291601,1.325714,0.0,0.00665
+(b) first encounter only,diag_group: Respiratory,0.75294,0.685175,0.827408,0.0,0.048119
+(b) first encounter only,diag_group: Digestive,0.88002,0.793079,0.976491,0.016031,0.053073
+(b) first encounter only,diag_group: Diabetes,1.008079,0.904184,1.123914,0.884709,0.055496
+(b) first encounter only,diag_group: Injury,0.931948,0.837066,1.037584,0.198273,0.054783
+(b) first encounter only,diag_group: Musculoskeletal,0.785229,0.687672,0.896626,0.000354,0.067687
+(b) first encounter only,diag_group: Genitourinary,0.907091,0.796623,1.032877,0.141091,0.066257
+(b) first encounter only,diag_group: Neoplasms,0.973256,0.838985,1.129015,0.72042,0.075743
+(b) first encounter only,diag_group: Other,0.90272,0.830225,0.981545,0.016572,0.042713
+(b) first encounter only,age_group: <40,0.802649,0.702805,0.916677,0.00118,0.067776
+(b) first encounter only,age_group: 40-59,0.810464,0.756879,0.867843,0.0,0.034901
+(b) first encounter only,age_group: 80+,0.957026,0.891148,1.027774,0.227392,0.036389
+(b) first encounter only,gender: Male,1.028368,0.974703,1.084987,0.306328,0.027345
+(b) first encounter only,race_cat: AfricanAmerican,1.023018,0.951848,1.099509,0.536203,0.03679
+(b) first encounter only,race_cat: Hispanic,0.974897,0.804903,1.180793,0.79482,0.097762
+(b) first encounter only,race_cat: Asian,0.993251,0.716966,1.376001,0.967517,0.166306
+(b) first encounter only,race_cat: Other,0.811453,0.642803,1.024352,0.078821,0.118874
+(b) first encounter only,race_cat: Missing,0.843501,0.706554,1.006993,0.059717,0.090391
+(b) first encounter only,admission_type_group: Urgent,1.055708,0.95827,1.163054,0.272539,0.049408
+(b) first encounter only,admission_type_group: Elective,0.976776,0.871171,1.095184,0.687314,0.058379
+(b) first encounter only,admission_type_group: Other / unknown,1.018739,0.904401,1.147532,0.759868,0.06074
+(b) first encounter only,admission_source_group: Referral,1.022401,0.926916,1.127723,0.657868,0.050025
+(b) first encounter only,admission_source_group: Transfer,0.843061,0.747959,0.950254,0.005182,0.061068
+(b) first encounter only,admission_source_group: Other / unknown,0.943075,0.815692,1.090352,0.428582,0.074037
+(b) first encounter only,discharge_group: Home with health service,1.219549,1.118591,1.329618,7e-06,0.044088
+(b) first encounter only,discharge_group: Care facility (SNF/ICF/nursing),1.79793,1.659122,1.948351,0.0,0.040994
+(b) first encounter only,discharge_group: Other hospital / rehab,2.938657,2.688021,3.212662,0.0,0.045484
+(b) first encounter only,discharge_group: Other / unknown,1.387788,1.229826,1.566039,0.0,0.061653
+(b) first encounter only,specialty_group: Family/general practice,1.050711,0.933966,1.182048,0.410419,0.060094
+(b) first encounter only,specialty_group: Cardiology,0.806823,0.700192,0.929693,0.002998,0.072323
+(b) first encounter only,specialty_group: Surgery,0.864572,0.74916,0.997763,0.046526,0.073104
+(b) first encounter only,specialty_group: Emergency/trauma,0.809123,0.701618,0.933101,0.003592,0.072737
+(b) first encounter only,specialty_group: Other,0.944743,0.846128,1.05485,0.312209,0.056247
+(b) first encounter only,specialty_group: Missing,0.968489,0.89574,1.047146,0.421597,0.039841
+(b) first encounter only,hba1c_tested,0.925196,0.859868,0.995488,0.037435,0.037362
+(b) first encounter only,time_in_hospital,1.018112,1.007413,1.028924,0.000867,0.00539
+(b) first encounter only,num_lab_procedures,1.001698,1.000115,1.003283,0.035455,0.000807
+(b) first encounter only,num_procedures,0.990317,0.972531,1.008428,0.292654,0.009246
+(b) first encounter only,num_medications,1.003971,0.999879,1.008079,0.057172,0.002083
+(b) first encounter only,number_diagnoses,1.028353,1.012436,1.044521,0.000443,0.007959
+(b) first encounter only,number_outpatient,0.993955,0.970767,1.017698,0.61469,0.012044
+(b) first encounter only,number_emergency,1.083571,1.039638,1.129361,0.000144,0.021118
+(b) first encounter only,number_inpatient,1.406793,1.362449,1.45258,0.0,0.016342
+(c) GEE independence,diag_group: Respiratory,0.807179,0.751983,0.866427,0.0,0.036139
+(c) GEE independence,diag_group: Digestive,0.913619,0.845596,0.987114,0.022108,0.039476
+(c) GEE independence,diag_group: Diabetes,1.055108,0.970894,1.146627,0.206238,0.04244
+(c) GEE independence,diag_group: Injury,0.89842,0.825132,0.978217,0.013616,0.043416
+(c) GEE independence,diag_group: Musculoskeletal,0.777958,0.696541,0.868892,9e-06,0.056402
+(c) GEE independence,diag_group: Genitourinary,0.88633,0.80225,0.979223,0.017652,0.050853
+(c) GEE independence,diag_group: Neoplasms,0.988377,0.872581,1.11954,0.854105,0.063577
+(c) GEE independence,diag_group: Other,0.93682,0.878747,0.998731,0.045624,0.032651
+(c) GEE independence,age_group: <40,0.950795,0.858671,1.052803,0.33186,0.051997
+(c) GEE independence,age_group: 40-59,0.879999,0.833626,0.928951,4e-06,0.027621
+(c) GEE independence,age_group: 80+,0.99067,0.937486,1.046871,0.739161,0.028153
+(c) GEE independence,gender: Male,1.033001,0.990685,1.077125,0.128153,0.021341
+(c) GEE independence,race_cat: AfricanAmerican,1.012052,0.957946,1.069213,0.669128,0.028033
+(c) GEE independence,race_cat: Hispanic,1.003446,0.864454,1.164785,0.963932,0.076071
+(c) GEE independence,race_cat: Asian,1.027205,0.782767,1.347975,0.8465,0.138656
+(c) GEE independence,race_cat: Other,0.943979,0.794616,1.121419,0.51182,0.087882
+(c) GEE independence,race_cat: Missing,0.832375,0.711185,0.974217,0.022293,0.080282
+(c) GEE independence,admission_type_group: Urgent,1.042019,0.966429,1.123522,0.284064,0.038423
+(c) GEE independence,admission_type_group: Elective,0.984807,0.900782,1.07667,0.736531,0.045502
+(c) GEE independence,admission_type_group: Other / unknown,0.990652,0.899251,1.091343,0.84918,0.049389
+(c) GEE independence,admission_source_group: Referral,0.999533,0.924798,1.080307,0.990597,0.03965
+(c) GEE independence,admission_source_group: Transfer,0.870026,0.790466,0.957594,0.004434,0.04893
+(c) GEE independence,admission_source_group: Other / unknown,0.933792,0.83027,1.050221,0.253193,0.059951
+(c) GEE independence,discharge_group: Home with health service,1.206458,1.131086,1.286853,0.0,0.032914
+(c) GEE independence,discharge_group: Care facility (SNF/ICF/nursing),1.490289,1.400016,1.586383,0.0,0.031882
+(c) GEE independence,discharge_group: Other hospital / rehab,2.46292,2.283372,2.656585,0.0,0.03862
+(c) GEE independence,discharge_group: Other / unknown,1.307363,1.189804,1.436538,0.0,0.048074
+(c) GEE independence,specialty_group: Family/general practice,1.046217,0.953839,1.147541,0.338096,0.047164
+(c) GEE independence,specialty_group: Cardiology,0.771522,0.685352,0.868528,1.8e-05,0.060426
+(c) GEE independence,specialty_group: Surgery,0.895368,0.799316,1.002962,0.056277,0.057898
+(c) GEE independence,specialty_group: Emergency/trauma,0.85751,0.77346,0.950693,0.003493,0.052633
+(c) GEE independence,specialty_group: Other,0.994169,0.911591,1.084227,0.894839,0.044244
+(c) GEE independence,specialty_group: Missing,0.995059,0.934544,1.059492,0.877024,0.032012
+(c) GEE independence,hba1c_tested,0.877369,0.827156,0.930629,1.4e-05,0.030069
+(c) GEE independence,time_in_hospital,1.006757,0.998738,1.01484,0.098854,0.00408
+(c) GEE independence,num_lab_procedures,1.001096,0.999862,1.002331,0.08179,0.000629
+(c) GEE independence,num_procedures,0.982714,0.968643,0.996989,0.017802,0.007358
+(c) GEE independence,num_medications,1.007119,1.003936,1.010312,1.1e-05,0.001615
+(c) GEE independence,number_diagnoses,1.038582,1.025327,1.052008,0.0,0.006554
+(c) GEE independence,number_outpatient,0.991926,0.977034,1.007045,0.293554,0.007718
+(c) GEE independence,number_emergency,1.040908,1.013697,1.06885,0.003012,0.013515
+(c) GEE independence,number_inpatient,1.308546,1.291377,1.325944,0.0,0.006739
+(d) GEE exchangeable,diag_group: Respiratory,0.810459,0.754113,0.871016,0.0,0.036766
+(d) GEE exchangeable,diag_group: Digestive,0.909789,0.840656,0.984608,0.019045,0.040323
+(d) GEE exchangeable,diag_group: Diabetes,1.043419,0.958771,1.13554,0.324815,0.043167
+(d) GEE exchangeable,diag_group: Injury,0.89614,0.821413,0.977666,0.013572,0.044425
+(d) GEE exchangeable,diag_group: Musculoskeletal,0.78915,0.705754,0.8824,3.2e-05,0.056985
+(d) GEE exchangeable,diag_group: Genitourinary,0.884658,0.798821,0.979717,0.018599,0.052074
+(d) GEE exchangeable,diag_group: Neoplasms,0.982206,0.865772,1.114299,0.780333,0.064378
+(d) GEE exchangeable,diag_group: Other,0.931712,0.872652,0.994768,0.034263,0.033412
+(d) GEE exchangeable,age_group: <40,0.937016,0.846817,1.036822,0.20776,0.051641
+(d) GEE exchangeable,age_group: 40-59,0.869351,0.823568,0.917679,0.0,0.027603
+(d) GEE exchangeable,age_group: 80+,0.993767,0.940139,1.050455,0.825173,0.028304
+(d) GEE exchangeable,gender: Male,1.033422,0.991145,1.077502,0.122926,0.021312
+(d) GEE exchangeable,race_cat: AfricanAmerican,1.008556,0.954738,1.065408,0.760746,0.027979
+(d) GEE exchangeable,race_cat: Hispanic,1.003133,0.864451,1.164062,0.967136,0.075914
+(d) GEE exchangeable,race_cat: Asian,1.002657,0.766075,1.312299,0.984584,0.137313
+(d) GEE exchangeable,race_cat: Other,0.934076,0.784164,1.112646,0.444828,0.089256
+(d) GEE exchangeable,race_cat: Missing,0.824097,0.70389,0.964833,0.016172,0.080444
+(d) GEE exchangeable,admission_type_group: Urgent,1.042118,0.964809,1.125623,0.294169,0.039328
+(d) GEE exchangeable,admission_type_group: Elective,0.984129,0.898452,1.077977,0.730662,0.046473
+(d) GEE exchangeable,admission_type_group: Other / unknown,1.006511,0.912259,1.110502,0.897061,0.050165
+(d) GEE exchangeable,admission_source_group: Referral,1.000025,0.923814,1.082523,0.999505,0.040444
+(d) GEE exchangeable,admission_source_group: Transfer,0.862976,0.782198,0.952097,0.003293,0.050143
+(d) GEE exchangeable,admission_source_group: Other / unknown,0.927658,0.823405,1.045111,0.216997,0.060825
+(d) GEE exchangeable,discharge_group: Home with health service,1.199667,1.122844,1.281746,0.0,0.033766
+(d) GEE exchangeable,discharge_group: Care facility (SNF/ICF/nursing),1.489576,1.397306,1.58794,0.0,0.032626
+(d) GEE exchangeable,discharge_group: Other hospital / rehab,2.466192,2.284054,2.662854,0.0,0.039145
+(d) GEE exchangeable,discharge_group: Other / unknown,1.290971,1.173821,1.419813,0.0,0.048537
+(d) GEE exchangeable,specialty_group: Family/general practice,1.030018,0.937731,1.131387,0.536875,0.047893
+(d) GEE exchangeable,specialty_group: Cardiology,0.763327,0.676915,0.860771,1.1e-05,0.061298
+(d) GEE exchangeable,specialty_group: Surgery,0.885923,0.789164,0.994546,0.040108,0.059009
+(d) GEE exchangeable,specialty_group: Emergency/trauma,0.83958,0.755845,0.932592,0.001107,0.053606
+(d) GEE exchangeable,specialty_group: Other,0.979261,0.896509,1.069652,0.641767,0.045047
+(d) GEE exchangeable,specialty_group: Missing,0.982516,0.922481,1.046458,0.58348,0.032169
+(d) GEE exchangeable,hba1c_tested,0.885837,0.834178,0.940694,7.7e-05,0.030656
+(d) GEE exchangeable,time_in_hospital,1.005669,0.997441,1.013965,0.177439,0.004192
+(d) GEE exchangeable,num_lab_procedures,1.001333,1.000077,1.002591,0.037435,0.00064
+(d) GEE exchangeable,num_procedures,0.984,0.969624,0.998589,0.031709,0.007509
+(d) GEE exchangeable,num_medications,1.007244,1.004009,1.010489,1.1e-05,0.001641
+(d) GEE exchangeable,number_diagnoses,1.039819,1.026562,1.053248,0.0,0.006547
+(d) GEE exchangeable,number_outpatient,0.994563,0.979653,1.009699,0.47927,0.007706
+(d) GEE exchangeable,number_emergency,1.048023,1.016799,1.080205,0.002369,0.015432
+(d) GEE exchangeable,number_inpatient,1.256223,1.238986,1.273701,0.0,0.00705

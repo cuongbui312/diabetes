@@ -1,0 +1,16 @@
+variable,pct_missing,associated_with,chi2,dof,p,readmit_rate_if_missing,readmit_rate_if_observed,conclusion
+race,2.73908,readmit_30,6.164679,1,0.013033,0.073552,0.09026,not MCAR (depends on observed data)
+race,2.73908,age_group,0.575909,3,0.901925,0.073552,0.09026,no evidence against MCAR
+race,2.73908,admission_source_group,672.322499,3,0.0,0.073552,0.09026,not MCAR (depends on observed data)
+race,2.73908,discharge_group,59.480568,4,0.0,0.073552,0.09026,not MCAR (depends on observed data)
+race,2.73908,hba1c_tested,2.935194,1,0.086668,0.073552,0.09026,no evidence against MCAR
+payer,43.458071,readmit_30,54.648702,1,0.0,0.098931,0.082786,not MCAR (depends on observed data)
+payer,43.458071,age_group,231.327284,3,0.0,0.098931,0.082786,not MCAR (depends on observed data)
+payer,43.458071,admission_source_group,3060.003881,3,0.0,0.098931,0.082786,not MCAR (depends on observed data)
+payer,43.458071,discharge_group,4001.736218,4,0.0,0.098931,0.082786,not MCAR (depends on observed data)
+payer,43.458071,hba1c_tested,6.671499,1,0.009797,0.098931,0.082786,not MCAR (depends on observed data)
+specialty,48.083215,readmit_30,5.357659,1,0.020631,0.092416,0.087381,not MCAR (depends on observed data)
+specialty,48.083215,age_group,92.111976,3,0.0,0.092416,0.087381,not MCAR (depends on observed data)
+specialty,48.083215,admission_source_group,1494.533168,3,0.0,0.092416,0.087381,not MCAR (depends on observed data)
+specialty,48.083215,discharge_group,711.916333,4,0.0,0.092416,0.087381,not MCAR (depends on observed data)
+specialty,48.083215,hba1c_tested,18.869547,1,1.4e-05,0.092416,0.087381,not MCAR (depends on observed data)

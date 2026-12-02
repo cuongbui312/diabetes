@@ -1,0 +1,8 @@
+join,rows,matched,unmatched,pct_matched,note
+IDS_mapping: admission_type_id,101766,101766,0,100.0,
+IDS_mapping: discharge_disposition_id,101766,101766,0,100.0,
+IDS_mapping: admission_source_id,101766,101766,0,100.0,
+ICD-9 groups: diag_1,101745,83573,18172,82.14,unmatched codes are grouped as 'Other' (incl. V/E codes)
+ICD-9 groups: diag_2,101408,74855,26553,73.82,unmatched codes are grouped as 'Other' (incl. V/E codes)
+ICD-9 groups: diag_3,100343,71148,29195,70.9,unmatched codes are grouped as 'Other' (incl. V/E codes)
+drug_classes: medication columns,23,23,0,100.0,"unit = medication column, not encounter"

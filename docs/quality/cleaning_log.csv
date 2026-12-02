@@ -1,0 +1,7 @@
+rule,rows_before,rows_after,rows_removed,detail
+R1 gender Unknown/Invalid,101766,101763,3,gender not recorded
+R2 expired / hospice discharge,101763,99340,2423,"discharge_disposition_id in [11, 13, 14, 19, 20, 21]"
+R3 drop column weight,99340,99340,0,96.9% missing
+R4 drop constant columns,99340,99340,0,"examide, citoglipton, class_unclassified"
+R5 'None' -> 'Not measured',99340,99340,0,"A1Cresult, max_glu_serum"
+R6 outcome readmit_30,99340,99340,0,11.39% readmitted <30 days

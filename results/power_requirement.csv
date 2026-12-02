@@ -1,0 +1,3 @@
+comparison,n_unexposed,n_exposed,rate_unexposed,rate_exposed,n_required_per_group_equal_sizes,power_to_detect_11_vs_9,min_detectable_rate_exposed
+HbA1c tested vs not tested,57141,12846,0.091108,0.083995,3524.0,0.999999,0.08339
+Medication changed vs not changed,38492,31495,0.086044,0.094396,3524.0,1.0,0.080169

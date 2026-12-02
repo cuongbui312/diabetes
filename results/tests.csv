@@ -1,0 +1,5 @@
+test,comparison,group_1,n_1,value_1,group_0,n_0,value_0,statistic,p,effect_size_name,effect_size,effect_ci_low,effect_ci_high,OR,OR_ci_low,OR_ci_high,cramers_v
+chi-square,Readmission <30d vs HbA1c tested,hba1c_tested=1,12846,0.083995,hba1c_tested=0,57141,0.091108,6.405195,0.011379,risk difference,-0.007113,-0.012459,-0.001767,0.914769,0.854167,0.979672,0.009567
+chi-square,Readmission <30d vs diabetes medication changed,med_change=1,31495,0.094396,med_change=0,38492,0.086044,14.680931,0.000127,risk difference,0.008352,0.004077,0.012627,1.107186,1.051166,1.166191,0.014483
+Mann-Whitney,time_in_hospital by readmission,readmit_30=1,6285,4.0,readmit_30=0,63702,3.0,224082491.5,0.0,rank-biserial r,0.119385,,,,,,
+Mann-Whitney,num_lab_procedures by readmission,readmit_30=1,6285,46.0,readmit_30=0,63702,44.0,213277394.0,0.0,rank-biserial r,0.065409,,,,,,

@@ -1,0 +1,24 @@
+drug,drug_class,note
+metformin,Biguanide,
+repaglinide,Meglitinide,
+nateglinide,Meglitinide,
+chlorpropamide,Sulfonylurea,1st generation
+glimepiride,Sulfonylurea,
+acetohexamide,Sulfonylurea,1st generation
+glipizide,Sulfonylurea,
+glyburide,Sulfonylurea,
+tolbutamide,Sulfonylurea,1st generation
+pioglitazone,Thiazolidinedione,
+rosiglitazone,Thiazolidinedione,
+acarbose,Alpha-glucosidase inhibitor,
+miglitol,Alpha-glucosidase inhibitor,
+troglitazone,Thiazolidinedione,withdrawn from US market in 2000
+tolazamide,Sulfonylurea,1st generation
+examide,Unclassified,"no value other than ""No"" in the data; column dropped"
+citoglipton,Unclassified,"no value other than ""No"" in the data; column dropped"
+insulin,Insulin,
+glyburide-metformin,Combination,sulfonylurea + biguanide
+glipizide-metformin,Combination,sulfonylurea + biguanide
+glimepiride-pioglitazone,Combination,sulfonylurea + thiazolidinedione
+metformin-rosiglitazone,Combination,biguanide + thiazolidinedione
+metformin-pioglitazone,Combination,biguanide + thiazolidinedione

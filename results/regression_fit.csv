@@ -1,0 +1,5 @@
+model,n,aic,pseudo_r2,note
+logistic_interaction,69987,40792.152008,0.03768,interaction LR test p=0.0105 (df=8)
+logistic_hba1c_group,69987,40799.26845,0.037228,
+poisson_number_inpatient,69987,73821.718831,0.0224,Pearson dispersion=2.00
+negbin_number_inpatient,69987,65207.494341,0.014087,alpha=4.79

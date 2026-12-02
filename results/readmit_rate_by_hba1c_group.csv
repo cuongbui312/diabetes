@@ -1,0 +1,5 @@
+hba1c_group,n,readmitted,rate,ci_low,ci_high
+Not measured,57141,5206,0.091108,0.088776,0.093495
+Below 8%,6607,570,0.086272,0.07974,0.093285
+"Above 8%, no med change",2181,161,0.073819,0.063579,0.085559
+"Above 8%, med changed",4058,348,0.085757,0.077528,0.094768

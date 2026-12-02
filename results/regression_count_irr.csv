@@ -1,0 +1,41 @@
+model,term,IRR,ci_low,ci_high,p,se
+poisson_number_inpatient,age_group: <40,1.049169,0.968852,1.136144,0.237512,0.040634
+poisson_number_inpatient,age_group: 40-59,0.954158,0.913096,0.997066,0.03654,0.022443
+poisson_number_inpatient,age_group: 80+,0.974361,0.929107,1.02182,0.284436,0.024265
+poisson_number_inpatient,gender: Male,0.993275,0.958337,1.029487,0.711879,0.01827
+poisson_number_inpatient,race_cat: AfricanAmerican,0.820295,0.779858,0.86283,0.0,0.025793
+poisson_number_inpatient,race_cat: Hispanic,1.268337,1.13513,1.417175,2.7e-05,0.056613
+poisson_number_inpatient,race_cat: Asian,0.920419,0.736511,1.150249,0.465907,0.113729
+poisson_number_inpatient,race_cat: Other,0.716788,0.608979,0.843683,6.2e-05,0.083163
+poisson_number_inpatient,race_cat: Missing,0.651092,0.568875,0.74519,0.0,0.068873
+poisson_number_inpatient,diag_group: Respiratory,1.040059,0.980428,1.103318,0.192295,0.030125
+poisson_number_inpatient,diag_group: Digestive,1.001165,0.934243,1.072882,0.97368,0.035298
+poisson_number_inpatient,diag_group: Diabetes,1.383928,1.290832,1.483739,0.0,0.035531
+poisson_number_inpatient,diag_group: Injury,1.220066,1.136591,1.309673,0.0,0.03616
+poisson_number_inpatient,diag_group: Musculoskeletal,0.659063,0.595433,0.729494,0.0,0.051803
+poisson_number_inpatient,diag_group: Genitourinary,0.931247,0.850423,1.019751,0.124115,0.046322
+poisson_number_inpatient,diag_group: Neoplasms,0.767618,0.684075,0.861364,7e-06,0.058789
+poisson_number_inpatient,diag_group: Other,1.396447,1.327532,1.468941,0.0,0.025822
+poisson_number_inpatient,number_diagnoses,1.134146,1.122726,1.145683,0.0,0.005164
+poisson_number_inpatient,hba1c_tested,0.638212,0.605255,0.672964,0.0,0.027052
+poisson_number_inpatient,diabetes_med,1.258583,1.203951,1.315693,0.0,0.022642
+negbin_number_inpatient,age_group: <40,1.055921,0.945943,1.178685,0.332223,0.056116
+negbin_number_inpatient,age_group: 40-59,0.947937,0.892665,1.006631,0.081101,0.030652
+negbin_number_inpatient,age_group: 80+,0.997124,0.933153,1.065481,0.932158,0.033831
+negbin_number_inpatient,gender: Male,0.992106,0.944346,1.042281,0.752876,0.025172
+negbin_number_inpatient,race_cat: AfricanAmerican,0.821648,0.767864,0.879199,0.0,0.034541
+negbin_number_inpatient,race_cat: Hispanic,1.315631,1.120022,1.545402,0.000837,0.082128
+negbin_number_inpatient,race_cat: Asian,0.913745,0.675982,1.235137,0.557465,0.153771
+negbin_number_inpatient,race_cat: Other,0.713947,0.578389,0.881275,0.00171,0.107431
+negbin_number_inpatient,race_cat: Missing,0.648099,0.546509,0.768574,1e-06,0.086988
+negbin_number_inpatient,diag_group: Respiratory,1.039613,0.959318,1.126629,0.343512,0.041012
+negbin_number_inpatient,diag_group: Digestive,1.000686,0.91123,1.098923,0.988549,0.047779
+negbin_number_inpatient,diag_group: Diabetes,1.373706,1.244749,1.516024,0.0,0.050296
+negbin_number_inpatient,diag_group: Injury,1.245573,1.126694,1.376994,1.8e-05,0.051178
+negbin_number_inpatient,diag_group: Musculoskeletal,0.67022,0.590162,0.761138,0.0,0.064904
+negbin_number_inpatient,diag_group: Genitourinary,0.936039,0.828762,1.057203,0.287199,0.062105
+negbin_number_inpatient,diag_group: Neoplasms,0.754492,0.650568,0.875018,0.000195,0.075613
+negbin_number_inpatient,diag_group: Other,1.409217,1.312118,1.513503,0.0,0.036425
+negbin_number_inpatient,number_diagnoses,1.142752,1.127379,1.158334,0.0,0.00691
+negbin_number_inpatient,hba1c_tested,0.639648,0.597072,0.685261,0.0,0.035144
+negbin_number_inpatient,diabetes_med,1.250371,1.178024,1.327162,0.0,0.03041

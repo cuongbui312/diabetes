@@ -1,0 +1,20 @@
+dimension,check,rows_before,rows_after,before_pct,after_pct
+Completeness,All cells filled (analysis columns),101766,99340,96.7,98.31
+Completeness,race filled,101766,99340,97.77,97.75
+Completeness,payer_code filled,101766,99340,60.44,60.34
+Completeness,medical_specialty filled,101766,99340,50.92,51.06
+Completeness,weight filled (column dropped after),101766,99340,3.14,
+Completeness,Known discharge destination,101766,99340,95.4,95.29
+Validity,gender is Female/Male,101766,99340,100.0,100.0
+Validity,age is a valid band,101766,99340,100.0,100.0
+Validity,time_in_hospital within 1-14 days,101766,99340,100.0,100.0
+Validity,A1Cresult in allowed set,101766,99340,100.0,100.0
+Validity,max_glu_serum in allowed set,101766,99340,100.0,100.0
+Validity,"drug columns in {No, Steady, Up, Down}",101766,99340,100.0,100.0
+Validity,"patient alive, not in hospice (can be readmitted)",101766,99340,97.62,100.0
+Consistency,diabetesMed=No only if no diabetes drug given,101766,99340,100.0,100.0
+Consistency,change=Ch only if a drug dose changed or started,101766,99340,100.0,100.0
+Consistency,same gender for every encounter of a patient,101766,99340,99.99,99.99
+Consistency,same race for every encounter of a patient,101766,99340,99.6,99.6
+Uniqueness,encounter_id is unique,101766,99340,100.0,100.0
+Uniqueness,no fully duplicated rows,101766,99340,100.0,100.0

@@ -1,0 +1,13 @@
+diag_group,code_from,code_to,note
+Circulatory,390,459.99,Diseases of the circulatory system
+Circulatory,785,785.99,Symptoms involving the cardiovascular system
+Respiratory,460,519.99,Diseases of the respiratory system
+Respiratory,786,786.99,Symptoms involving the respiratory system
+Digestive,520,579.99,Diseases of the digestive system
+Digestive,787,787.99,Symptoms involving the digestive system
+Diabetes,250,250.99,Diabetes mellitus (250.xx)
+Injury,800,999.99,Injury and poisoning
+Musculoskeletal,710,739.99,Diseases of the musculoskeletal system and connective tissue
+Genitourinary,580,629.99,Diseases of the genitourinary system
+Genitourinary,788,788.99,Symptoms involving the genitourinary system
+Neoplasms,140,239.99,Neoplasms

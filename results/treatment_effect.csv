@@ -1,0 +1,4 @@
+model,term,OR,ci_low,ci_high,p,se,n,n_treated,max_abs_smd_before,max_abs_smd_after
+crude,med_change,1.004574,0.946906,1.065755,0.879735,0.030164,53302,31495,0.416266,0.052068
+regression-adjusted,med_change,0.977886,0.919276,1.040233,0.478242,0.031535,53302,31495,0.416266,0.052068
+IPTW (propensity score weighted),med_change,0.971815,0.91128,1.036371,0.38361,0.032815,53302,31495,0.416266,0.052068

@@ -1,0 +1,51 @@
+column,n_missing,pct_missing,n_unique,top_values,is_constant
+encounter_id,0,0.0,101766,2278392 (1); 149190 (1); 64410 (1),False
+patient_nbr,0,0.0,71518,88785891 (40); 43140906 (28); 1660293 (23),False
+race,2273,2.23,6,"Caucasian (76,099); AfricanAmerican (19,210); ? (2,273)",False
+gender,0,0.0,3,"Female (54,708); Male (47,055); Unknown/Invalid (3)",False
+age,0,0.0,10,"[70-80) (26,068); [60-70) (22,483); [50-60) (17,256)",False
+weight,98569,96.86,10,"? (98,569); [75-100) (1,336); [50-75) (897)",False
+admission_type_id,0,0.0,8,"1 (53,990); 3 (18,869); 2 (18,480)",False
+discharge_disposition_id,0,0.0,26,"1 (60,234); 3 (13,954); 6 (12,902)",False
+admission_source_id,0,0.0,17,"7 (57,494); 1 (29,565); 17 (6,781)",False
+time_in_hospital,0,0.0,14,"3 (17,756); 2 (17,224); 1 (14,208)",False
+payer_code,40256,39.56,18,"? (40,256); MC (32,439); HM (6,274)",False
+medical_specialty,49949,49.08,73,"? (49,949); InternalMedicine (14,635); Emergency/Trauma (7,565)",False
+num_lab_procedures,0,0.0,118,"1 (3,208); 43 (2,804); 44 (2,496)",False
+num_procedures,0,0.0,7,"0 (46,652); 1 (20,742); 2 (12,717)",False
+num_medications,0,0.0,75,"13 (6,086); 12 (6,004); 11 (5,795)",False
+number_outpatient,0,0.0,39,"0 (85,027); 1 (8,547); 2 (3,594)",False
+number_emergency,0,0.0,33,"0 (90,383); 1 (7,677); 2 (2,042)",False
+number_inpatient,0,0.0,21,"0 (67,630); 1 (19,521); 2 (7,566)",False
+diag_1,21,0.02,717,"428 (6,862); 414 (6,581); 786 (4,016)",False
+diag_2,358,0.35,749,"276 (6,752); 428 (6,662); 250 (6,071)",False
+diag_3,1423,1.4,790,"250 (11,555); 401 (8,289); 276 (5,175)",False
+number_diagnoses,0,0.0,16,"9 (49,474); 5 (11,393); 8 (10,616)",False
+max_glu_serum,0,0.0,4,"None (96,420); Norm (2,597); >200 (1,485)",False
+A1Cresult,0,0.0,4,"None (84,748); >8 (8,216); Norm (4,990)",False
+metformin,0,0.0,4,"No (81,778); Steady (18,346); Up (1,067)",False
+repaglinide,0,0.0,4,"No (100,227); Steady (1,384); Up (110)",False
+nateglinide,0,0.0,4,"No (101,063); Steady (668); Up (24)",False
+chlorpropamide,0,0.0,4,"No (101,680); Steady (79); Up (6)",False
+glimepiride,0,0.0,4,"No (96,575); Steady (4,670); Up (327)",False
+acetohexamide,0,0.0,2,"No (101,765); Steady (1)",False
+glipizide,0,0.0,4,"No (89,080); Steady (11,356); Up (770)",False
+glyburide,0,0.0,4,"No (91,116); Steady (9,274); Up (812)",False
+tolbutamide,0,0.0,2,"No (101,743); Steady (23)",False
+pioglitazone,0,0.0,4,"No (94,438); Steady (6,976); Up (234)",False
+rosiglitazone,0,0.0,4,"No (95,401); Steady (6,100); Up (178)",False
+acarbose,0,0.0,4,"No (101,458); Steady (295); Up (10)",False
+miglitol,0,0.0,4,"No (101,728); Steady (31); Down (5)",False
+troglitazone,0,0.0,2,"No (101,763); Steady (3)",False
+tolazamide,0,0.0,3,"No (101,727); Steady (38); Up (1)",False
+examide,0,0.0,1,"No (101,766)",True
+citoglipton,0,0.0,1,"No (101,766)",True
+insulin,0,0.0,4,"No (47,383); Steady (30,849); Down (12,218)",False
+glyburide-metformin,0,0.0,4,"No (101,060); Steady (692); Up (8)",False
+glipizide-metformin,0,0.0,2,"No (101,753); Steady (13)",False
+glimepiride-pioglitazone,0,0.0,2,"No (101,765); Steady (1)",False
+metformin-rosiglitazone,0,0.0,2,"No (101,764); Steady (2)",False
+metformin-pioglitazone,0,0.0,2,"No (101,765); Steady (1)",False
+change,0,0.0,2,"No (54,755); Ch (47,011)",False
+diabetesMed,0,0.0,2,"Yes (78,363); No (23,403)",False
+readmitted,0,0.0,3,"NO (54,864); >30 (35,545); <30 (11,357)",False

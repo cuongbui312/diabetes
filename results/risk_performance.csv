@@ -1,0 +1,9 @@
+metric,value,ci_low,ci_high
+AUC (test),0.662006,0.651736,0.671262
+AUC (train),0.661195,,
+Brier score (test),0.097542,,
+"Brier score, always predict the mean",0.101267,,
+Calibration intercept,0.03896,-0.091088,0.169008
+Calibration slope,1.014111,0.950657,1.077565
+Observed readmission rate (test),0.11434,,
+Mean predicted risk (test),0.113259,,

@@ -1,0 +1,44 @@
+covariate,smd_unweighted,smd_weighted
+age_group: <40,-0.012297,-0.001903
+age_group: 40-59,0.062138,-0.000284
+age_group: 80+,-0.083294,0.007127
+gender: Male,0.024925,-0.002415
+race_cat: AfricanAmerican,0.001241,0.001389
+race_cat: Hispanic,0.02167,0.00521
+race_cat: Asian,-0.018782,0.001659
+race_cat: Other,0.03024,0.00289
+race_cat: Missing,-0.002302,0.002886
+admission_type_group: Urgent,-0.003678,0.001136
+admission_type_group: Elective,0.041276,-0.012041
+admission_type_group: Other / unknown,-0.01539,0.00118
+admission_source_group: Referral,0.005519,-0.014637
+admission_source_group: Transfer,-0.092113,-0.005219
+admission_source_group: Other / unknown,-0.009235,0.002426
+specialty_group: Family/general practice,-0.016185,0.003764
+specialty_group: Cardiology,-0.050587,0.000173
+specialty_group: Surgery,0.026307,-0.017863
+specialty_group: Emergency/trauma,0.140621,0.020333
+specialty_group: Other,-0.058717,0.000863
+specialty_group: Missing,0.020596,-0.00605
+diag_group: Respiratory,0.023105,0.010043
+diag_group: Digestive,-0.120118,0.003099
+diag_group: Diabetes,0.116339,-0.003344
+diag_group: Injury,0.01245,-0.002192
+diag_group: Musculoskeletal,0.019208,-0.002961
+diag_group: Genitourinary,-0.022335,0.000109
+diag_group: Neoplasms,-0.006367,-0.00254
+diag_group: Other,-0.003838,0.00772
+A1Cresult: >8,0.188262,0.006737
+A1Cresult: Norm,-0.003245,0.001256
+A1Cresult: Not measured,-0.154701,-0.00662
+max_glu_serum: >300,0.065696,0.000238
+max_glu_serum: Norm,-0.06145,0.000906
+max_glu_serum: Not measured,0.01028,-0.001998
+time_in_hospital,0.208503,-0.020588
+num_lab_procedures,0.144862,-0.007746
+num_procedures,0.028733,-0.018093
+num_medications,0.416266,-0.052068
+number_diagnoses,0.103164,0.005093
+number_outpatient,0.02997,0.00169
+number_emergency,0.035357,-0.009099
+number_inpatient,-0.018021,-0.002461

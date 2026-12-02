@@ -1,0 +1,5 @@
+group,type,n,rate,ci_low,ci_high
+Medication changed,crude,31495,0.094396,0.091167,0.097625
+Medication changed,IPTW-adjusted,31495,0.09388,0.090583,0.097176
+No change,crude,21807,0.094007,0.090133,0.09788
+No change,IPTW-adjusted,21807,0.09634,0.091871,0.100809

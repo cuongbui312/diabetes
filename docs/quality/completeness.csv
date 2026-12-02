@@ -1,0 +1,11 @@
+column,pct_missing_before,pct_missing_after
+diag_1,0.02,0.02
+diag_1_group,0.02,0.02
+diag_2,0.35,0.36
+diag_2_group,0.35,0.36
+diag_3,1.4,1.43
+diag_3_group,1.4,1.43
+medical_specialty,49.08,48.94
+payer_code,39.56,39.66
+race,2.23,2.25
+weight,96.86,
