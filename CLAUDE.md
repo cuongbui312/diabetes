@@ -2,7 +2,7 @@
 
 Final group project for the **Data Storage and Management** course (lưu trữ và quản trị dữ liệu), **Topic 1: Statistics application in medicine — clinical and epidemiological data analysis** (statistical tests, sample size, data collection methods, regression, missing data, correlated data, efficiency of treatment).
 
-Full plan: `documents/Diabetes130_Project_Plan.pdf`. Respond in English.
+Full plan: `documents/` (removed; will be recreated). Respond in English.
 
 Run everything: `python run_all.py` (Python 3.11 venv in `.venv`, `requirements.txt`). Dashboard: `streamlit run dashboard/app.py`. See `README.md` for the file map.
 
@@ -18,7 +18,16 @@ Run everything: `python run_all.py` (Python 3.11 venv in `.venv`, `requirements.
 - Reference paper: Strack et al. (2014), *Impact of HbA1c Measurement on Hospital Readmission Rates*, BioMed Research International (PMC3996476). Use it as the benchmark.
 
 ## Problem statement
-"Which diabetic inpatients are at high risk of 30-day readmission, and is in-hospital diabetes management (HbA1c testing, medication changes) associated with lower readmission?"
+**Association between prior-year hospital admissions and 30-day readmission among patients with diabetes.**
+"Among patients with diabetes admitted to hospital, is the number of inpatient admissions in the previous 12 months associated with readmission within 30 days of discharge, after adjusting for patient, admission and discharge characteristics?"
+
+- Exposure: `number_inpatient`, grouped 0 (reference) / 1 / 2 / ≥3. Outcome: `readmit_30`.
+- Analysis (`analysis/main_table.py`) computes ONE table and nothing else: for each exposure group, early readmissions / total encounters, rate, crude OR (95% CI), adjusted OR (95% CI), plus a total row.
+  - Sample: all cleaned encounters (n = 99,340).
+  - Logistic regression (statsmodels); adjusted OR = adjusted for age (10-year bands, `age`).
+  - 95% CI: cluster-robust standard errors by patient (`patient_nbr`).
+  - Output: `results/main_table.csv`, `results/main_table.md` (English).
+- Do not add analyses beyond what the user specifies. Visualization (`viz/`) and the report (`report/`) were removed and will be rebuilt following the user's instructions.
 
 Users: hospital quality manager · discharge team / clinician · diabetes care lead.
 
@@ -36,8 +45,8 @@ Users: hospital quality manager · discharge team / clinician · diabetes care l
 ## Team (3 pairs × 2)
 - **Pair A — Data Engineering** (`pipeline/`): profiling, data lake zones, integration (IDS mapping, ICD-9 groups, drug classes), cleaning, quality rules + report, DuckDB star schema, feature engineering.
   Hands over: `data/curated/encounters.parquet`, `data/warehouse.duckdb`, `docs/data_dictionary.md`, quality report.
-- **Pair B — Statistics** (`analysis/`): study design & biases, power/sample size, chi-square & Mann–Whitney, logistic regression (HbA1c × diagnosis), missing data (complete-case vs Missing category vs MICE), correlated data (naive vs first encounter vs GEE), treatment efficiency (propensity score IPTW/matching + balance), risk model (AUC, calibration).
-  Hands over: tidy CSVs in `results/` with columns `model, term, OR, ci_low, ci_high, p`.
+- **Pair B — Statistics** (`analysis/`): `main_table.py`, the main results table (crude and age-adjusted ORs by prior-year admissions).
+  Hands over: `results/main_table.csv`, `results/main_table.md`.
 - **Pair C — Visualization & Communication** (`viz/`, `dashboard/`, `report/`): personas, EDA, charts, Streamlit dashboard on the star schema, storytelling slide, final report assembly.
 
 Handoffs: A → B (curated data), A → C (star schema, quality figures), B → C (result CSVs). Cross-review: A reviews B, B reviews C, C reviews A.
@@ -50,13 +59,12 @@ data/
   curated/    # analysis-ready Parquet
   warehouse.duckdb
 pipeline/     # Pair A: 01_profile.py, 02_integrate.py, 03_clean.py, 04_quality.py, 05_load_star.py, 06_features.py
-analysis/     # Pair B: notebooks/scripts per analysis
-results/      # Pair B output CSVs (input for Pair C)
-viz/          # Pair C static charts (PNG/SVG)
+analysis/     # Pair B: main_table.py
+results/      # Pair B output: main_table.csv, main_table.md
 dashboard/    # Pair C Streamlit app (app.py)
-report/       # report sections + slides
+(viz/, report/ removed; to be rebuilt)
 docs/         # data dictionary, schema diagram, OLAP examples, quality/ reports
-documents/    # plan PDF
+(documents/ removed; will be recreated)
 Dockerfile          # multi-stage: base (pipeline), dev (+JupyterLab), dashboard (Streamlit)
 docker-compose.yml  # services: pipeline, dashboard, jupyter (profile dev), nifi (profile nifi)
 .dockerignore
@@ -102,10 +110,4 @@ Rules:
 - Each figure caption: **User · Question · Decision**.
 
 ## Planned visuals
-1. Missingness heatmap + before/after quality chart — data team → trust variables? → drop/impute.
-2. Readmission <30d by primary diagnosis × HbA1c tested, with CIs — diabetes care lead → routine HbA1c testing?
-3. Forest plot of ORs (naive vs GEE vs imputed) — clinical team → robust risk factors → discharge checklist.
-4. Love plot + adjusted readmission — clinician → does medication change help? → discharge medication review.
-5. Interactive dashboard (filters: age, admission source, discharge destination, specialty, diagnosis) — quality manager → where to assign care-transition nurses.
-6. Risk-decile calibration chart — discharge team → risk cutoff for flagging.
-7. Storytelling slide — hospital management → approve protocol.
+To be defined by the user (the earlier figure list was removed together with `viz/` and `report/`).

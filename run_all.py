@@ -30,8 +30,8 @@ STEPS = {
         "analysis/03_regression.py",
         "analysis/04_missing_data.py",
         "analysis/05_correlated_data.py",
-        "analysis/06_treatment_effect.py",
-        "analysis/07_risk_model.py",
+        "analysis/06_sensitivity.py",
+        "analysis/07_added_value.py",
     ],
     "viz": [                           # Pair C — charts
         "viz/make_charts.py",
