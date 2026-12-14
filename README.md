@@ -38,15 +38,15 @@ streamlit run dashboard/app.py
 
 The dashboard is deployed at https://hust-diabetes.streamlit.app from this repository: branch `main`, main file
 `dashboard/app.py`, Python 3.11. The cloud installs `dashboard/requirements.txt`
-(dashboard packages only). Because `data/` is not in git, the app builds the
-warehouse itself on its first start: it downloads the data from UCI, checks it
-against the checksums, then runs pipeline steps 02, 03 and 05. This takes about
-one minute. After that it is cached.
+(dashboard packages only). `data/warehouse.duckdb` is committed, so the app
+opens it directly. If it is missing, the app builds it on its first start: it
+downloads the data from UCI, checks it against the checksums, then runs pipeline
+steps 02, 03 and 05 (about one minute).
 
 ## How the project is organised
 
 ```
-data/                      NOT in git (share via Google Drive)
+data/                      committed to git (raw, cleaned, curated, warehouse)
   raw/                     original CSV files, never modified
   cleaned/                 encounters_decoded.parquet (step 02), encounters_clean.parquet (step 03)
   curated/                 encounters.parquet (step 06), the input for all analyses

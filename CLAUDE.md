@@ -54,7 +54,7 @@ Handoffs: A → B (curated data), A → C (star schema, quality figures), B → 
 ## Repository layout
 ```
 data/
-  raw/        # original files, never modified, not committed
+  raw/        # original files, never modified
   cleaned/    # typed, decoded Parquet
   curated/    # analysis-ready Parquet
   warehouse.duckdb
@@ -99,7 +99,7 @@ Rules:
 - Use **statsmodels** for inferential models (ORs + CIs), not scikit-learn accuracy metrics.
 - Scripts must run end to end from `data/raw/`: `python pipeline/01_profile.py` … `06_features.py`.
 - Set random seeds (42) for MICE, matching and any splits.
-- Never commit files in `data/`; share them via Google Drive.
+- `data/` is committed to git (raw, cleaned, curated Parquet and `warehouse.duckdb`). Rerun the pipeline and commit again when the data change.
 - Report effect sizes and 95% CIs, not only p-values. Treatment-efficiency results are **associations**, not causal claims.
 
 ## Visualization rules (from course lectures)
