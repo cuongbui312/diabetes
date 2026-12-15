@@ -1,0 +1,14 @@
+kind,column,n,denominator,pct
+Missing value (marked '?'),race,2273,101766,2.2335554114340743
+Missing value (marked '?'),weight,98569,101766,96.85847925633315
+Missing value (marked '?'),payer_code,40256,101766,39.5574160328597
+Missing value (marked '?'),medical_specialty,49949,101766,49.08220820313268
+Missing value (marked '?'),diag_1,21,101766,0.020635575732562937
+Missing value (marked '?'),diag_2,358,101766,0.3517874339170253
+Missing value (marked '?'),diag_3,1423,101766,1.398305917497003
+Administrative 'unknown' code,admission_type_id,10396,101766,10.21559263408211
+Administrative 'unknown' code,discharge_disposition_id,4680,101766,4.598785448971169
+Administrative 'unknown' code,admission_source_id,7067,101766,6.944362557239156
+Administrative 'unknown' code,gender,3,101766,0.002947939390366134
+Test not done (value 'None'),A1Cresult,84748,101766,83.27732248491638
+Test not done (value 'None'),max_glu_serum,96420,101766,94.74677200636755

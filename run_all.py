@@ -25,15 +25,9 @@ STEPS = {
         "pipeline/06_features.py",
     ],
     "analysis": [                      # Pair B — statistics
-        "analysis/01_sample_size.py",
-        "analysis/02_descriptive_tests.py",
-        "analysis/03_regression.py",
-        "analysis/04_missing_data.py",
-        "analysis/05_correlated_data.py",
-        "analysis/06_sensitivity.py",
-        "analysis/07_added_value.py",
+        "analysis/main_table.py",
     ],
-    "viz": [                           # Pair C — charts
+    "viz": [                           # Pair C — figures and tables for the report
         "viz/make_charts.py",
     ],
 }

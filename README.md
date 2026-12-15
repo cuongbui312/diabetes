@@ -12,6 +12,7 @@ medicine.
 
 **Main outputs**
 - Main results table: [results/main_table.md](results/main_table.md) (numbers: [results/main_table.csv](results/main_table.csv))
+- Figures and tables for the report (Vietnamese labels), with an index: [viz/README.md](viz/README.md)
 - Dashboard code: [dashboard/app.py](dashboard/app.py)
 - Project rules: [CLAUDE.md](CLAUDE.md)
 
@@ -26,9 +27,9 @@ uv pip install -r requirements.txt   # or: pip install -r requirements.txt
 # 2. Raw data: downloaded automatically from UCI by step 00 (checksum-verified)
 #    into data/raw/ — or copy diabetic_data.csv and IDS_mapping.csv there yourself
 
-# 3. Build the data, then compute the results table
-python run_all.py pipeline
-python analysis/main_table.py
+# 3. Build the data, compute the results table, draw the figures
+python run_all.py                    # = pipeline, analysis, viz
+python run_all.py viz                # figures only (after pipeline + analysis)
 
 # 4. Open the dashboard
 streamlit run dashboard/app.py
@@ -69,6 +70,14 @@ analysis/  (Pair B: statistics)
   main_table.py            results table: crude and age-adjusted ORs by prior-year admissions
                            -> results/main_table.csv, results/main_table.md
 
+viz/  (Pair C: figures and tables for the report)
+  make_charts.py           runs the three parts below, checks the numbers, writes viz/README.md
+  fig_data_quality.py      data before / after cleaning (missing values, sample flow, quality checks)
+  fig_olap.py              star schema + roll-up, drill-down, slice, dice, drug class (DuckDB)
+  fig_results.py           main table (Vietnamese), rates and event counts, forest plot
+  vizkit.py                colours, Vietnamese number format, saving PNG/SVG/CSV/Markdown
+  figures/                 PNG 300 dpi + SVG          tables/   CSV + Markdown
+
 dashboard/app.py           (Pair C) Streamlit dashboard on the star schema
 dashboard/requirements.txt packages for the cloud deployment
 .streamlit/config.toml     Streamlit theme / settings
@@ -104,9 +113,7 @@ Adjusted OR: adjusted for age (10-year bands). 95% CI: cluster-robust standard e
 
 ## Status
 
-- `viz/` (figures), `report/` (report, slides, PDF) and `documents/` (project plan) were
-  removed. They will be rebuilt.
-- `run_all.py` still lists the earlier analysis and viz scripts, so `python run_all.py` (all
-  parts) fails after the pipeline step. Run `python run_all.py pipeline` and
-  `python analysis/main_table.py` instead.
-- The dashboard tab *Prior admissions* still reads earlier result files and needs updating.
+- `report/` (report, slides, PDF) and `documents/` (project plan) were removed. They will be
+  rebuilt.
+- The dashboard tab *Prior admissions* still reads earlier result files and needs updating
+  (details in [viz/README.md](viz/README.md), section 4).
