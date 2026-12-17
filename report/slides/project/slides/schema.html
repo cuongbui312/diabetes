@@ -1,0 +1,17 @@
+<section id="schema" lang="vi">
+<p class="eyebrow">Lưu trữ</p>
+<h2>Kho dữ liệu hình sao trong DuckDB</h2>
+<div class="split">
+<div class="fig"><img src="/_blob/fa814556656f50ca090fa249b61ad1fe" alt="Lược đồ hình sao: bảng sự kiện fact_encounter ở giữa, nối với dim_patient, dim_admission, dim_discharge, dim_diagnosis, dim_specialty và hai bảng cầu nối chẩn đoán và thuốc" style="width:806px;height:560px;object-fit:contain"></div>
+<div class="txt">
+<div class="callout"><p><b>Grain: 1 dòng = 1 lượt nhập viện</b> (99.340 dòng trong fact_encounter)</p></div>
+<ul class="pts">
+<li>5 bảng chiều: bệnh nhân, nhập viện, xuất viện, chẩn đoán, chuyên khoa</li>
+<li>Bảng cầu nối cho quan hệ nhiều–nhiều (3 chẩn đoán, nhiều thuốc mỗi lượt), không nhân bản bảng sự kiện</li>
+<li>OLTP → OLAP: dựng lại từ bản xuất phẳng của kho Health Facts</li>
+</ul>
+</div>
+</div>
+<div class="foot"><p>Lưu trữ · data/warehouse.duckdb</p><p class="pg"></p></div>
+<aside>(5:15–6:00) Dữ liệu sạch được nạp vào kho DuckDB dạng hình sao. Grain của bảng sự kiện là một lượt nhập viện. Năm bảng chiều mô tả bệnh nhân, nhập viện, xuất viện, chẩn đoán và chuyên khoa. Quan hệ nhiều–nhiều, như ba chẩn đoán hay nhiều thuốc trong một lượt, đi qua bảng cầu nối để không nhân bản dòng sự kiện. Khóa chính, khóa ngoại do DuckDB kiểm soát; dashboard mở kho ở chế độ chỉ đọc.</aside>
+</section>

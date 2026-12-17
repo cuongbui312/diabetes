@@ -12,7 +12,7 @@ medicine.
 
 **Main outputs**
 - Main results table: [results/main_table.md](results/main_table.md) (numbers: [results/main_table.csv](results/main_table.csv))
-- Figures and tables for the report (Vietnamese labels), with an index: [viz/README.md](viz/README.md)
+- Figures and tables for the report (English labels), with an index: [viz/README.md](viz/README.md)
 - Dashboard code: [dashboard/app.py](dashboard/app.py)
 - Project rules: [CLAUDE.md](CLAUDE.md)
 
@@ -78,7 +78,7 @@ viz/  (Pair C: figures and tables for the report)
   vizkit.py                colours, Vietnamese number format, saving PNG/SVG/CSV/Markdown
   figures/                 PNG 300 dpi + SVG          tables/   CSV + Markdown
 
-dashboard/app.py           (Pair C) Streamlit dashboard on the star schema
+dashboard/app.py           (Pair C) Streamlit dashboard: main result, OLAP exploration, data quality
 dashboard/requirements.txt packages for the cloud deployment
 .streamlit/config.toml     Streamlit theme / settings
 docs/                      data dictionary, star schema diagram, OLAP examples, quality reports
@@ -113,7 +113,11 @@ Adjusted OR: adjusted for age (10-year bands). 95% CI: cluster-robust standard e
 
 ## Status
 
-- `report/` (report, slides, PDF) and `documents/` (project plan) were removed. They will be
-  rebuilt.
-- The dashboard tab *Prior admissions* still reads earlier result files and needs updating
-  (details in [viz/README.md](viz/README.md), section 4).
+- Report (Vietnamese): [report/report_vi.md](report/report_vi.md), PDF built with
+  `python report/build_pdf.py` -> `report/BaoCao_TaiNhapVien_DaiThaoDuong.pdf`.
+  Slides (Vietnamese, 15 slides / 15 minutes): source in [report/slides/](report/slides/), PDF built with
+  `python report/slides/build_slides.py` -> `report/Slides_TaiNhapVien_DaiThaoDuong.pdf`, speaker notes in
+  `report/slides/ghi_chu_thuyet_trinh.md`. `documents/` (project plan)
+  will be recreated.
+- The dashboard was rebuilt around the main question: tabs *Main result* (results/main_table.csv),
+  *Explore by group* (slice / dice / roll-up / drill-down on the star schema) and *Data quality*.

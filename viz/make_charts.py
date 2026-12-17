@@ -26,19 +26,6 @@ import fig_olap  # noqa: E402
 import fig_results  # noqa: E402
 from vizkit import CATALOG, CHECKS, TABLES_DIR, VIZ_DIR, markdown_table  # noqa: E402
 
-DASHBOARD_ISSUES = [
-    ("dashboard/app.py:266-267", "Tab *Prior admissions* reads column `p_trend_adjusted` of "
-     "`results/main_table.csv` and the file `results/dose_response.csv`; neither exists any more.",
-     "The tab fails (KeyError / FileNotFoundError) when `results/main_table.csv` exists."),
-    ("dashboard/app.py:255-263", "The OR table formats the `Total` row too (empty ORs) and labels the column "
-     "\"Readmitted / patients\", but the unit is encounters.", "Wrong unit; the Total row shows `nan`."),
-    ("dashboard/app.py:248-249, 457", "Caption says \"first encounter per patient, adjusted for demographics, "
-     "admission, ...\".", "Describes a model that no longer exists (now: all encounters, adjusted for age only)."),
-    ("dashboard/app.py:24-27, 274", "Docstring / message still mention `analysis/03_regression.py` (deleted) and "
-     "\"data/ is not in git\" (data/ is now committed).", "Outdated instructions."),
-]
-
-
 def index_markdown() -> str:
     toc = pd.DataFrame([{
         "Item": e.id, "Title": e.title, "Files": "<br>".join(f"`{f}`" for f in e.files),
@@ -80,8 +67,6 @@ def index_markdown() -> str:
     checks["Status"] = checks["ok"].map({True: "Pass", False: "Fail", None: "Note"})
     lines += [markdown_table(checks.rename(columns={"check": "Check", "result": "Result"})[
         ["Status", "Check", "Result"]]), ""]
-    lines += ["## 4. Related problems in the dashboard (not fixed, for the team to review)", "",
-              markdown_table(pd.DataFrame(DASHBOARD_ISSUES, columns=["Location", "Problem", "Effect"])), ""]
     return "\n".join(lines)
 
 

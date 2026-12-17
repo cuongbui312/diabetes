@@ -1,0 +1,84 @@
+:root {
+  --ink: #0B2A3F;
+  --body: #3E4C59;
+  --muted: #5B6B78;
+  --paper: #F7F8F5;
+  --paper2: #EAF1F6;
+  --blue: #0072B2;
+  --orange: #E69F00;
+  --line: #D3DCE3;
+}
+body { font-family: 'Inter', Arial, sans-serif; color: var(--body); }
+section { padding: 128px 128px 160px; background: var(--paper); counter-increment: page; }
+h1, h2, h3 { font-family: 'Be Vietnam Pro', Arial, sans-serif; color: var(--ink); }
+h2 { font-size: 60px; font-weight: 700; line-height: 1.15; margin: 0 0 40px; }
+h3 { font-size: 30px; font-weight: 600; line-height: 1.25; margin: 0 0 12px; }
+p { font-size: 30px; line-height: 1.4; margin: 0; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--blue); margin: 0 0 16px; }
+.small { font-size: 24px; color: var(--muted); }
+.lead { font-size: 36px; line-height: 1.35; color: var(--body); }
+
+/* footer: section label left, page number right */
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; height: 32px; display: flex; justify-content: space-between; align-items: center; }
+.foot p { font-size: 24px; color: var(--muted); }
+.pg::after { content: counter(page); }
+
+/* cover + statement */
+.cover { background: var(--ink); padding: 128px; display: flex; flex-direction: column; justify-content: center; }
+.cover h1 { font-size: 88px; font-weight: 700; line-height: 1.12; color: #F7F8F5; margin: 0 0 40px; width: 1500px; }
+.cover .eyebrow { color: #7FC4EA; }
+.cover .sub { font-size: 32px; color: #BFD3E0; width: 1400px; }
+.cover .meta { font-size: 24px; color: #9FB6C6; margin-top: 72px; }
+.statement { background: var(--blue); padding: 128px; display: flex; flex-direction: column; justify-content: center; }
+.statement .eyebrow { color: #D6ECF8; }
+.statement h2 { font-size: 72px; color: #F7F8F5; width: 1550px; margin: 0 0 40px; }
+.statement .lead { color: #E3F1FA; width: 1450px; }
+
+/* cards */
+.cards { display: flex; gap: 32px; }
+.card { flex: 1; background: #FFFFFF; border: 2px solid var(--line); border-radius: 16px; padding: 40px; }
+.card.accent { border-top: 8px solid var(--blue); }
+.card .role { font-size: 24px; color: var(--blue); font-weight: 600; margin-bottom: 12px; }
+.card p { font-size: 26px; }
+.card .k { font-size: 24px; color: var(--muted); font-weight: 600; margin-top: 16px; }
+
+/* big numbers */
+.nums { display: flex; gap: 32px; }
+.num { flex: 1; }
+.num .v { font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 72px; font-weight: 700; color: var(--blue); line-height: 1.1; }
+.num .l { font-size: 26px; color: var(--body); }
+
+/* two columns: figure + text */
+.split { display: flex; gap: 56px; align-items: flex-start; }
+.split .fig { background: #FFFFFF; border: 2px solid var(--line); border-radius: 12px; padding: 16px; }
+.split .txt { flex: 1; display: flex; flex-direction: column; gap: 28px; }
+.pts { margin: 0; padding-left: 36px; }
+.pts li { font-size: 28px; line-height: 1.4; margin-bottom: 18px; color: var(--body); }
+.tag { font-size: 24px; color: var(--muted); }
+.caption { font-size: 24px; color: var(--muted); margin-top: 16px; }
+.callout { background: var(--paper2); border-left: 8px solid var(--blue); padding: 24px 32px; border-radius: 8px; }
+.callout p { font-size: 28px; color: var(--ink); }
+
+/* table */
+.tbl { width: 100%; font-size: 30px; color: var(--ink); }
+
+/* pipeline steps */
+.steps { display: flex; gap: 20px; }
+.step { flex: 1; background: #FFFFFF; border: 2px solid var(--line); border-radius: 14px; padding: 28px 24px; }
+.step .n { font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 44px; font-weight: 700; color: var(--blue); margin-bottom: 8px; }
+.step h3 { font-size: 28px; }
+.step p { font-size: 24px; }
+
+/* arrival motion */
+.rise { animation: rise 600ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+/* larger cards on slides with few words */
+.big .card { padding: 48px; }
+.big .card h3 { font-size: 36px; margin-bottom: 16px; }
+.big .card p { font-size: 30px; }
+.big .card .role { font-size: 26px; }
+.big .card .k { font-size: 26px; margin-top: 24px; }
+.mid .card { padding: 36px 40px; }
+.mid .card h3 { font-size: 32px; margin-bottom: 12px; }
+.mid .card p { font-size: 28px; }

@@ -1,0 +1,12 @@
+<section id="dashboard" lang="vi">
+<p class="eyebrow">Ứng dụng</p>
+<h2>Dashboard: mỗi tab cho một người dùng</h2>
+<div class="cards big">
+<div class="card accent rise" style="--i:0"><p class="role">Tab Main result</p><h3>Trưởng nhóm đái tháo đường, nhóm xuất viện</h3><p>Nguy cơ cao hơn bao nhiêu ở nhóm 1 / 2 / ≥3, trước và sau hiệu chỉnh tuổi?</p><p class="k">Quyết định: dùng làm cờ theo dõi sau xuất viện</p></div>
+<div class="card accent rise" style="--i:1"><p class="role">Tab Explore by group</p><h3>Quản lý chất lượng</h3><p>6 bộ lọc (slice, dice), roll-up và drill-down theo 6 chiều, có kiểm tra tổng</p><p class="k">Quyết định: đơn vị, hướng xuất viện nào rà soát trước</p></div>
+<div class="card accent rise" style="--i:2"><p class="role">Tab Data quality</p><h3>Quản lý chất lượng, người đọc kết quả</h3><p>Bao nhiêu lượt bị loại và vì sao; dữ liệu đầy đủ đến đâu?</p><p class="k">Quyết định: dữ liệu có đủ tin cậy không</p></div>
+</div>
+<p class="small" style="margin-top:40px">Streamlit đọc kho DuckDB ở chế độ chỉ đọc và results/main_table.csv; không chạy lại mô hình · <a href="https://hust-diabetes.streamlit.app">hust-diabetes.streamlit.app</a></p>
+<div class="foot"><p>Ứng dụng · dashboard/app.py</p><p class="pg"></p></div>
+<aside>(10:45–12:00) Phần trình diễn dashboard. Mỗi tab mở đầu bằng khung người dùng, câu hỏi, quyết định. Tab Main result cho trưởng nhóm đái tháo đường và nhóm xuất viện: chỉ số tổng quan, tỷ lệ có khoảng tin cậy, forest plot và bảng kết quả. Tab Explore by group cho quản lý chất lượng: lọc theo tuổi, loại và nguồn nhập viện, hướng xuất viện, chẩn đoán, chuyên khoa; roll-up rồi drill-down, có kiểm tra tổng và ẩn nhóm quá nhỏ. Tab Data quality: các bước làm sạch, tỷ lệ thiếu, bảng kiểm tra chất lượng. (Nếu có thời gian, mở dashboard và demo drill-down vào nhóm Other hospital / rehab.)</aside>
+</section>

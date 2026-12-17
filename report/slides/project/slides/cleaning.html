@@ -1,0 +1,18 @@
+<section id="cleaning" lang="vi">
+<p class="eyebrow">Quy trình quản lý dữ liệu</p>
+<h2>Làm sạch và đảm bảo chất lượng</h2>
+<div class="split">
+<div class="fig"><img src="/_blob/e76f8bebf66f594966f6a4fffe51cb9f" alt="Lưu đồ chọn mẫu: 101.766 lượt thô, loại 3 lượt giới tính không rõ và 2.423 lượt tử vong hoặc chăm sóc cuối đời, còn 99.340 lượt của 69.987 bệnh nhân" style="width:700px;height:560px;object-fit:contain"></div>
+<div class="txt">
+<ul class="pts">
+<li><b>R1</b>: loại 3 lượt giới tính không rõ</li>
+<li><b>R2</b>: loại 2.423 lượt tử vong / chăm sóc cuối đời, vì không thể tái nhập viện</li>
+<li><b>R3–R6</b>: bỏ cột weight và cột hằng số, đổi “None” thành “Not measured”, tạo readmit_30; không đổi số dòng</li>
+</ul>
+<div class="callout"><p><b>99.340 lượt · 69.987 bệnh nhân</b>. Phơi nhiễm, kết cục và tuổi đầy đủ và hợp lệ 100%; encounter_id không trùng.</p></div>
+<p class="tag">Không điền giá trị thiếu ở bước làm sạch; xử lý ở bước phân tích.</p>
+</div>
+</div>
+<div class="foot"><p>Nguồn: docs/quality/cleaning_log.csv, quality_metrics.csv</p><p class="pg"></p></div>
+<aside>(4:15–5:15) Hai quy tắc loại dòng: 3 lượt giới tính không rõ, và 2.423 lượt tử vong hoặc chuyển chăm sóc cuối đời, vì những người này không thể tái nhập viện, giữ lại sẽ làm sai tỷ lệ. Các quy tắc còn lại không đổi số dòng. Mẫu cuối: 99.340 lượt của 69.987 bệnh nhân. Kiểm tra chất lượng theo 4 chiều: đầy đủ, hợp lệ, nhất quán, duy nhất. Các quy tắc pandera là bắt buộc: không đạt thì quy trình dừng, dữ liệu lỗi không tới được bước phân tích.</aside>
+</section>

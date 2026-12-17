@@ -15,3 +15,5 @@ results/propensity_scores.csv
 
 # Intermediate file of report/build_pdf.py
 report/report_print.html
+report/report_vi_print.html
+report/slides/slides_print.html

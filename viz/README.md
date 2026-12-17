@@ -194,12 +194,3 @@ The OLAP figures (Figures 6–7, A1–A3) are descriptive and unadjusted.
 | Pass | Table 4: total matches the reported benchmark (11,314 / 99,340) | 11,314 / 99,340 |
 | Pass | Table 4: group rates match the benchmark (8.59 / 13.25 / 17.93 / 26.40%) | 8.59 / 13.25 / 17.93 / 26.40 |
 | Pass | Table 4: adjusted OR for ≥3 matches the benchmark 3.83 (3.56–4.12) | 3.83 (3.56–4.12) |
-
-## 4. Related problems in the dashboard (not fixed, for the team to review)
-
-| Location | Problem | Effect |
-|---|---|---|
-| dashboard/app.py:266-267 | Tab *Prior admissions* reads column `p_trend_adjusted` of `results/main_table.csv` and the file `results/dose_response.csv`; neither exists any more. | The tab fails (KeyError / FileNotFoundError) when `results/main_table.csv` exists. |
-| dashboard/app.py:255-263 | The OR table formats the `Total` row too (empty ORs) and labels the column "Readmitted / patients", but the unit is encounters. | Wrong unit; the Total row shows `nan`. |
-| dashboard/app.py:248-249, 457 | Caption says "first encounter per patient, adjusted for demographics, admission, ...". | Describes a model that no longer exists (now: all encounters, adjusted for age only). |
-| dashboard/app.py:24-27, 274 | Docstring / message still mention `analysis/03_regression.py` (deleted) and "data/ is not in git" (data/ is now committed). | Outdated instructions. |

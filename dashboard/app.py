@@ -1,32 +1,35 @@
 """
-Interactive readmission dashboard (Pair C) — visual 5.
+Dashboard (Pair C): prior-year hospital admissions and 30-day readmission in
+patients with diabetes.
 
-Three tabs share the same sidebar filters:
+Research question: among patients with diabetes admitted to hospital, is the number
+of inpatient admissions in the previous 12 months associated with readmission within
+30 days of discharge?
 
-Tab 1 "Prior admissions"  (the research question of the project)
-    User     : discharge team / diabetes care lead
-    Question : how does 30-day readmission change with the number of inpatient
-               admissions in the past year, and in which patient groups?
-    Decision : which patients get transition-nurse follow-up at discharge
+Three tabs. Each states its user, the question it answers and the decision it supports.
 
-Tab 2 "Readmission hotspots"
+Tab 1 "Main result"
+    User     : diabetes care lead, discharge team / clinicians
+    Question : how much higher is 30-day readmission for patients with 1, 2, >=3
+               admissions in the previous year, before and after adjusting for age?
+    Decision : whether prior-year admissions should be a flag for extra discharge
+               follow-up (e.g. transition-nurse call)
+    Source   : results/main_table.csv (analysis/main_table.py); no model is refitted here.
+
+Tab 2 "Explore by group"  (descriptive OLAP on the star schema, unadjusted)
     User     : hospital quality manager
-    Question : where are 30-day readmissions concentrated?
-    Decision : where to assign care-transition nurses
+    Question : does the gradient by prior admissions hold in a given group of patients
+               (slice / dice), and where in the hospital are early readmissions
+               concentrated (roll-up / drill-down)?
+    Decision : which units / discharge pathways to look at first
 
-Tab 3 "HbA1c testing"  (descriptive)
-    User     : diabetes care lead
-    Question : where is HbA1c testing still rare, and how do readmission rates
-               differ by testing?
-    Decision : where to start a routine-testing protocol
+Tab 3 "Data quality"
+    User     : quality manager, analysts reading the results
+    Question : how many encounters were removed and why, and how complete are the fields?
+    Decision : whether the data are fit for this question; which fields to read with care
 
-Reads the DuckDB star schema built by pipeline/05_load_star.py, and the crude and
-adjusted odds ratios from results/main_table.csv (analysis/03_regression.py).
-If the warehouse does not exist yet (e.g. on Streamlit Community Cloud, where data/
-is not in git), the app builds it once on start-up: download from UCI, then
-pipeline steps 02, 03 and 05.
-
-Run      : streamlit run dashboard/app.py
+Reads  : data/warehouse.duckdb (read-only), results/main_table.csv, docs/quality/*.csv
+Run    : streamlit run dashboard/app.py
 """
 import subprocess
 import sys
@@ -38,16 +41,25 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-PIPELINE_DIR = Path(__file__).resolve().parents[1] / "pipeline"
+ROOT = Path(__file__).resolve().parents[1]
+PIPELINE_DIR = ROOT / "pipeline"
 sys.path.insert(0, str(PIPELINE_DIR))
-from common import RESULTS_DIR, WAREHOUSE_PATH, wilson_ci  # noqa: E402
+from common import WAREHOUSE_PATH, wilson_ci  # noqa: E402
 
-# Pipeline steps needed to build the warehouse from nothing
+MAIN_TABLE = ROOT / "results" / "main_table.csv"
+QUALITY_DIR = ROOT / "docs" / "quality"
+# Fallback if the warehouse is missing (data/ is normally committed to git)
 BUILD_STEPS = ["00_download.py", "02_integrate.py", "03_clean.py", "05_load_star.py"]
 
-BLUE, GREY, INK = "#0072B2", "#9A9A9A", "#222222"     # Okabe-Ito blue + neutral grey
+# Okabe-Ito: blue highlights, grey is context
+BLUE, GREY, INK, MUTED, LIGHT = "#0072B2", "#9A9A9A", "#222222", "#555555", "#EEEEEE"
 
-# The star schema joined into one wide row per encounter.
+GROUP_ORDER = ["0", "1", "2", "≥3"]
+PRIOR_GROUP = """CASE WHEN f.number_inpatient = 0 THEN '0'
+                      WHEN f.number_inpatient = 1 THEN '1'
+                      WHEN f.number_inpatient = 2 THEN '2'
+                      ELSE '≥3' END"""
+
 BASE_QUERY = """
     FROM fact_encounter f
     JOIN dim_patient   p USING (patient_key)
@@ -57,48 +69,35 @@ BASE_QUERY = """
     JOIN dim_diagnosis g USING (diagnosis_key)
 """
 
-# SQL expressions used in several queries
-TESTED = "CASE WHEN f.a1c_result <> 'Not measured' THEN 1 ELSE 0 END"
-# HbA1c in the 4 groups of Strack et al. (2014), same as pipeline/groupings.py
-HBA1C_GROUP = """
-    CASE WHEN f.a1c_result = 'Not measured'       THEN '1 Not measured'
-         WHEN f.a1c_result IN ('Norm', '>7')      THEN '2 Below 8%'
-         WHEN f.a1c_result = '>8' AND NOT f.med_change THEN '3 Above 8%, no med change'
-         ELSE '4 Above 8%, med changed' END"""
-
-# Prior-year inpatient admissions in 4 groups (the exposure of the analysis)
-PRIOR_GROUP = """
-    CASE WHEN f.number_inpatient = 0 THEN '1 0'
-         WHEN f.number_inpatient = 1 THEN '2 1'
-         WHEN f.number_inpatient = 2 THEN '3 2'
-         ELSE '4 ≥3' END"""
-
-# Sidebar filters: label -> column in the joined query
+# Filters (slice / dice): label -> column
 FILTERS = {
     "Age group": "p.age_group",
+    "Admission type": "a.admission_type_group",
     "Admission source": "a.admission_source_group",
     "Discharge destination": "d.discharge_group",
-    "Specialty": "s.specialty_group",
     "Primary diagnosis": "g.diag_group",
+    "Specialty": "s.specialty_group",
 }
-# Breakdowns for the charts (filters + detailed levels for drill-down)
-BREAKDOWNS = {**FILTERS,
-              "Discharge destination (detailed)": "d.discharge_disposition",
-              "Admission source (detailed)": "a.admission_source",
-              "Race": "p.race", "Gender": "p.gender"}
+# Roll-up level -> drill-down level
+HIERARCHIES = {
+    "Discharge destination": ("d.discharge_group", "d.discharge_disposition"),
+    "Admission source": ("a.admission_source_group", "a.admission_source"),
+    "Admission type": ("a.admission_type_group", "a.admission_type"),
+    "Specialty": ("s.specialty_group", "s.medical_specialty"),
+    "Primary diagnosis": ("g.diag_group", "g.icd9_code"),
+    "Age group": ("p.age_group", "p.age_band"),
+}
 
 
 # ---------------------------------------------------------------------------
 # Data access
 # ---------------------------------------------------------------------------
-@st.cache_resource(show_spinner="First start: downloading the data from UCI and building the "
-                                "warehouse (about 30 seconds) ...")
+@st.cache_resource(show_spinner="Building the data warehouse (first start only) ...")
 def build_warehouse_if_missing() -> None:
-    """Run the pipeline steps once if data/warehouse.duckdb does not exist."""
     if WAREHOUSE_PATH.exists():
         return
     for step in BUILD_STEPS:
-        subprocess.run([sys.executable, str(PIPELINE_DIR / step)], check=True, cwd=PIPELINE_DIR.parent)
+        subprocess.run([sys.executable, str(PIPELINE_DIR / step)], check=True, cwd=ROOT)
 
 
 @st.cache_resource
@@ -107,354 +106,289 @@ def connect() -> duckdb.DuckDBPyConnection:
     return duckdb.connect(str(WAREHOUSE_PATH), read_only=True)
 
 
-def query(sql: str, params: list | None = None) -> pd.DataFrame:
-    # A cursor per query keeps Streamlit's threads from sharing one result
-    return connect().cursor().sql(sql, params=params or []).df()
+@st.cache_data
+def query(sql: str, params: tuple = ()) -> pd.DataFrame:
+    # A cursor per query: Streamlit threads must not share one result set
+    return connect().cursor().sql(sql, params=list(params)).df()
 
 
 @st.cache_data
-def filter_options(column: str) -> list[str]:
-    return query(f"SELECT DISTINCT {column} AS v {BASE_QUERY} ORDER BY 1")["v"].tolist()
+def options(column: str) -> list[str]:
+    return query(f"SELECT DISTINCT {column} AS v {BASE_QUERY} WHERE {column} IS NOT NULL ORDER BY 1")["v"].tolist()
 
 
-def where_clause(selected: dict[str, list[str]]) -> tuple[str, list]:
-    """Build 'WHERE list_contains(?, col) AND ...' for every filter that is not empty."""
-    conditions, params = [], []
+def where_clause(selected: dict[str, list[str]], extra: list[str] | None = None) -> tuple[str, tuple]:
+    conditions, params = list(extra or []), []
     for label, values in selected.items():
         if values:
             conditions.append(f"list_contains(?, {FILTERS[label]})")
             params.append(values)
-    return ("WHERE " + " AND ".join(conditions)) if conditions else "", params
+    return ("WHERE " + " AND ".join(conditions)) if conditions else "", tuple(params)
 
 
-def add_rate_and_ci(table: pd.DataFrame, events: str = "readmitted", total: str = "n",
-                    prefix: str = "") -> pd.DataFrame:
-    """Add <prefix>rate, <prefix>ci_low, <prefix>ci_high (95% Wilson CI) columns."""
-    table[f"{prefix}rate"] = table[events] / table[total]
-    table[f"{prefix}ci_low"], table[f"{prefix}ci_high"] = wilson_ci(table[events], table[total])
+def add_rate(table: pd.DataFrame) -> pd.DataFrame:
+    table["rate"] = table["events"] / table["n"]
+    table["ci_low"], table["ci_high"] = wilson_ci(table["events"], table["n"])
     return table
 
 
 # ---------------------------------------------------------------------------
-# Chart helpers
+# Formatting and chart helpers
 # ---------------------------------------------------------------------------
-def dot_with_ci(table: pd.DataFrame, rate: str, low: str, high: str, label: str, color,
-                n: str, events: str, offset: float = 0.0, show_label: bool = True) -> go.Scatter:
-    """One series of dots (rate, in %) with horizontal 95% CI lines and a hover tooltip."""
-    return go.Scatter(
-        x=100 * table[rate], y=table["grp"], mode="markers", name=label,
-        marker={"size": 10, "color": color, "line": {"width": 2, "color": "white"}},
-        error_x={"type": "data", "symmetric": False, "thickness": 1.5, "width": 0,
-                 "array": 100 * (table[high] - table[rate]),
-                 "arrayminus": 100 * (table[rate] - table[low]),
-                 "color": color if isinstance(color, str) else GREY},
-        customdata=np.stack([table[n], table[events], 100 * table[low], 100 * table[high]], axis=1),
-        hovertemplate=f"<b>%{{y}}</b> — {label}<br>%{{x:.1f}}% (95% CI %{{customdata[2]:.1f}}–"
-                      "%{customdata[3]:.1f}%)<br>%{customdata[1]:,.0f} of %{customdata[0]:,.0f}"
-                      "<extra></extra>",
-        showlegend=show_label,
-    )
+def pct(x: float, digits: int = 1) -> str:
+    return f"{100 * x:.{digits}f}%"
 
 
-def style(fig: go.Figure, n_rows: int, x_title: str) -> go.Figure:
-    fig.update_layout(height=max(320, 38 * n_rows + 90), margin={"l": 10, "r": 10, "t": 40, "b": 40},
-                      xaxis_title=x_title, plot_bgcolor="white",
-                      xaxis={"gridcolor": "#EEEEEE", "rangemode": "tozero"},
-                      yaxis={"gridcolor": "white"},
-                      legend={"orientation": "h", "y": 1.08, "x": 0})
+def or_text(value, low, high) -> str:
+    if pd.isna(low):
+        return "1.00 (reference)"
+    return f"{value:.2f} ({low:.2f}–{high:.2f})"
+
+
+def purpose(user: str, question: str, decision: str) -> None:
+    """The user · question · decision box shown above every view."""
+    st.info(f"**User:** {user}  \n**Question:** {question}  \n**Decision supported:** {decision}")
+
+
+def rate_chart(df: pd.DataFrame, label_col: str, highlight: str | None, ref_rate: float | None,
+               ref_label: str, x_title: str = "30-day readmission rate (%) with 95% CI") -> go.Figure:
+    """Horizontal bars of rates with Wilson CIs; one bar in blue, the rest grey; direct labels."""
+    colors = [BLUE if v == highlight else GREY for v in df[label_col]]
+    text = [f"{pct(r)}  (n = {n:,})" for r, n in zip(df["rate"], df["n"])]
+    fig = go.Figure(go.Bar(
+        x=100 * df["rate"], y=df[label_col].astype(str), orientation="h", marker_color=colors,
+        error_x={"type": "data", "symmetric": False, "color": INK, "thickness": 1.2, "width": 4,
+                 "array": 100 * (df["ci_high"] - df["rate"]), "arrayminus": 100 * (df["rate"] - df["ci_low"])},
+        customdata=np.stack([df["events"], df["n"], 100 * df["ci_low"], 100 * df["ci_high"]], axis=1),
+        hovertemplate="<b>%{y}</b><br>%{x:.1f}% (95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f}%)"
+                      "<br>%{customdata[0]:,.0f} early readmissions / %{customdata[1]:,.0f} encounters"
+                      "<extra></extra>"))
+    # Direct labels start just after the upper CI limit, so they never sit on the CI line
+    fig.add_trace(go.Scatter(
+        x=100 * df["ci_high"], y=df[label_col].astype(str), mode="text", text=["  " + s for s in text],
+        textposition="middle right", textfont={"color": INK, "size": 12}, hoverinfo="skip", cliponaxis=False))
+    if ref_rate is not None:
+        fig.add_vline(x=100 * ref_rate, line_dash="dash", line_color=MUTED, line_width=1, layer="below",
+                      annotation_text=f"{ref_label}: {pct(ref_rate)}", annotation_position="top",
+                      annotation_font_color=MUTED)
+    xmax = 100 * df["ci_high"].max() * 1.45
+    fig.update_layout(height=max(260, 46 * len(df) + 110), margin={"l": 10, "r": 30, "t": 40, "b": 50},
+                      plot_bgcolor="white", showlegend=False, xaxis_title=x_title,
+                      xaxis={"range": [0, xmax], "gridcolor": LIGHT, "ticksuffix": "%"},
+                      yaxis={"autorange": "reversed", "automargin": True})
     return fig
 
 
 # ---------------------------------------------------------------------------
-# Page + shared filters
+# Page
 # ---------------------------------------------------------------------------
-st.set_page_config(page_title="Diabetes readmission dashboard", layout="wide")
-st.title("Diabetes inpatients: 30-day readmission")
-st.caption("Data: Diabetes 130-US hospitals 1999–2008, cleaned encounters (expired / hospice "
-           "excluded). Filters on the left apply to all tabs.")
-
-with st.sidebar:
-    st.header("Filters")
-    st.caption("Empty = all values")
-    selected = {label: st.multiselect(label, filter_options(column))
-                for label, column in FILTERS.items()}
-    st.divider()
-    min_n = st.slider("Hide groups smaller than (encounters)", 0, 1000, 100, step=50)
-
-where, params = where_clause(selected)
-
-overall = query("SELECT COUNT(*) AS n, SUM(readmit_30) AS r FROM fact_encounter").iloc[0]
-overall_rate = overall["r"] / overall["n"]
-kpi = query(f"""
-    SELECT COUNT(*) AS n, SUM(readmit_30) AS readmitted, AVG({TESTED}) AS tested,
-           AVG(time_in_hospital) AS los
-    {BASE_QUERY} {where}""", params).iloc[0]
-
-if kpi["n"] == 0:
-    st.warning("No encounters match these filters.")
-    st.stop()
-
-tab_prior, tab_hotspots, tab_hba1c = st.tabs(["Prior admissions", "Readmission hotspots", "HbA1c testing"])
+st.set_page_config(page_title="Prior admissions and 30-day readmission", layout="wide")
+st.title("Prior-year hospital admissions and 30-day readmission in patients with diabetes")
+st.caption("Diabetes 130-US Hospitals 1999–2008 (UCI #296). Cleaned sample: 99,340 encounters; "
+           "encounters ending in death or hospice are excluded because they cannot be readmitted. "
+           "Early readmission = readmitted within 30 days of discharge.")
 
 # ===========================================================================
-# Tab 1 — prior-year admissions (the research question)
+# Tab 1 — main result
 # ===========================================================================
-with tab_prior:
-    st.caption("**User:** discharge team / diabetes care lead · **Question:** how does 30-day "
-               "readmission change with the number of inpatient admissions in the past year, and "
-               "in which patient groups? · **Decision:** which patients get transition-nurse "
-               "follow-up at discharge.")
+def main_result() -> None:
+    purpose("Diabetes care lead; discharge team and clinicians.",
+            "How much higher is the 30-day readmission rate for patients admitted 1, 2 or ≥3 times "
+            "in the previous 12 months, before and after adjusting for age?",
+            "Whether the number of prior-year admissions should flag a patient for extra discharge "
+            "follow-up.")
 
-    prior = query(f"""
-        SELECT {PRIOR_GROUP} AS grp, COUNT(*) AS n, SUM(readmit_30) AS readmitted
-        {BASE_QUERY} {where}
-        GROUP BY 1 ORDER BY 1""", params)
-    prior = add_rate_and_ci(prior)
-    prior["grp"] = prior["grp"].str[2:]                       # drop the "1 " sort prefix
-    by_label = prior.set_index("grp")
+    if not MAIN_TABLE.exists():
+        st.error("results/main_table.csv not found. Run `python analysis/main_table.py` first.")
+        return
+    mt = pd.read_csv(MAIN_TABLE, dtype={"prior_admissions": str})
+    total = mt[mt["prior_admissions"] == "Total"].iloc[0]
+    groups = mt[mt["prior_admissions"] != "Total"].copy()
+    groups = add_rate(groups)
+    top = groups.iloc[-1]
 
-    # --- KPIs -------------------------------------------------------------------------------
-    def rate_of(labels: list[str]) -> tuple[float, int]:
-        rows = by_label.reindex(labels).dropna()
-        return (rows["readmitted"].sum() / rows["n"].sum() if len(rows) else np.nan), int(rows["n"].sum())
-
-    r_none, n_none = rate_of(["0"])
-    r_two_plus, n_two_plus = rate_of(["2", "≥3"])
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Encounters with ≥1 prior admission", f"{1 - n_none / kpi['n']:.1%}",
-              help=f"{int(kpi['n']) - n_none:,} of {int(kpi['n']):,} encounters")
-    c2.metric("Readmitted — no prior admission", f"{r_none:.1%}")
-    c3.metric("Readmitted — 2 or more", f"{r_two_plus:.1%}", help=f"{n_two_plus:,} encounters")
-    c4.metric("Rate ratio, 2+ vs none", f"{r_two_plus / r_none:.1f}×" if r_none else "–",
-              help="Crude: not adjusted for case mix. Adjusted odds ratios: table on the right.")
-
-    # --- Chart: rate by number of prior admissions -----------------------------------------
-    left, right = st.columns([1, 1])
-    with left:
-        st.subheader("30-day readmission by prior-year inpatient admissions")
-        st.caption("Dot = rate, line = 95% CI. Crude rates, all encounters, filters applied.")
-        colors = [GREY if g == "0" else BLUE for g in prior["grp"]]
-        fig = go.Figure(dot_with_ci(prior, "rate", "ci_low", "ci_high", "Readmitted < 30 days",
-                                    colors, "n", "readmitted", show_label=False))
-        fig = style(fig, len(prior), "Readmitted within 30 days (%)")
-        # "0", "1", "2" look like numbers: force a category axis, 0 at the top
-        fig.update_yaxes(type="category", categoryorder="array",
-                         categoryarray=prior["grp"].tolist()[::-1], title="Prior admissions")
-        st.plotly_chart(fig, width="stretch")
-
-    # --- Table: crude and adjusted odds ratios from the analysis (Pair B) -------------------
-    with right:
-        st.subheader("Adjusted odds ratios (analysis 03)")
-        st.caption("Logistic regression, first encounter per patient, adjusted for demographics, "
-                   "admission, index stay, discharge destination and other prior visits. "
-                   "**Not affected by the filters.**")
-        or_file = RESULTS_DIR / "main_table.csv"
-        if or_file.exists():
-            ors = pd.read_csv(or_file)
-
-            def ci_text(row, name):
-                if row["prior_admissions"] == "0":
-                    return "1.00 (reference)"
-                return f"{row[name + '_OR']:.2f} ({row[name + '_ci_low']:.2f}–{row[name + '_ci_high']:.2f})"
-
-            st.dataframe(pd.DataFrame({
-                "Prior admissions": ors["prior_admissions"],
-                "Readmitted / patients": [f"{e:,} / {n:,}" for e, n in zip(ors["events"], ors["n"])],
-                "Crude OR (95% CI)": ors.apply(ci_text, axis=1, name="crude"),
-                "Adjusted OR (95% CI)": ors.apply(ci_text, axis=1, name="adjusted"),
-            }), hide_index=True, width="stretch")
-            p_trend = ors["p_trend_adjusted"].iloc[0]
-            dose = pd.read_csv(RESULTS_DIR / "dose_response.csv").set_index("model")
-            per_admission = dose.loc["adjusted, per admission"]
-            st.caption(f"Adjusted p for trend {'< 0.001' if p_trend < 0.001 else f'= {p_trend:.3f}'}. "
-                       f"The rise is close to log-linear: each extra prior admission multiplies the "
-                       f"odds by {per_admission['OR']:.2f} ({per_admission['ci_low']:.2f}–"
-                       f"{per_admission['ci_high']:.2f}).")
-        else:
-            st.info("Run `python analysis/03_regression.py` to add the adjusted odds ratios.")
-
-    # --- Chart: none vs any prior admission, by patient group --------------------------------
-    prior_breakdown = st.selectbox("Compare no vs any prior admission by", list(BREAKDOWNS),
-                                   index=list(BREAKDOWNS).index("Age group"), key="prior_breakdown")
-    column = BREAKDOWNS[prior_breakdown]
-    by_group = query(f"""
-        SELECT {column} AS grp,
-               COUNT(*)                                                    AS n,
-               SUM(CASE WHEN f.number_inpatient > 0 THEN 1 ELSE 0 END)     AS n_any,
-               SUM(CASE WHEN f.number_inpatient > 0 THEN readmit_30 END)   AS readmitted_any,
-               SUM(CASE WHEN f.number_inpatient = 0 THEN readmit_30 END)   AS readmitted_none
-        {BASE_QUERY} {where}
-        GROUP BY 1""", params)
-    by_group = by_group[by_group["n"] >= min_n].fillna(0).copy()
-    by_group["n_none"] = by_group["n"] - by_group["n_any"]
-    by_group = by_group[(by_group["n_any"] > 0) & (by_group["n_none"] > 0)]
-    by_group = add_rate_and_ci(by_group, "readmitted_any", "n_any", prefix="a_")
-    by_group = add_rate_and_ci(by_group, "readmitted_none", "n_none", prefix="z_")
-    by_group = by_group.sort_values("a_rate")                                 # sorted by value
-    st.subheader(f"No vs any prior admission, by {prior_breakdown.lower()}")
-    st.caption("Grey = no prior admission, blue = 1 or more. A wide gap = the group where prior "
-               "admissions separate high from low risk best.")
-    fig = go.Figure([
-        dot_with_ci(by_group, "z_rate", "z_ci_low", "z_ci_high", "No prior admission", GREY,
-                    "n_none", "readmitted_none"),
-        dot_with_ci(by_group, "a_rate", "a_ci_low", "a_ci_high", "1+ prior admissions", BLUE,
-                    "n_any", "readmitted_any"),
-    ])
-    st.plotly_chart(style(fig, len(by_group), "Readmitted within 30 days (%)"), width="stretch")
-
-# ===========================================================================
-# Tab 2 — where are readmissions concentrated? (quality manager)
-# ===========================================================================
-with tab_hotspots:
-    st.caption("**User:** hospital quality manager · **Question:** which patient groups have the "
-               "most and the highest-rate 30-day readmissions? · **Decision:** where to assign "
-               "care-transition nurses.")
-
-    rate = kpi["readmitted"] / kpi["n"]
-    low, high = wilson_ci(kpi["readmitted"], kpi["n"])
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Encounters", f"{int(kpi['n']):,}")
-    c2.metric("Readmitted < 30 days", f"{rate:.1%}",
-              # compare with all encounters only when a filter is set (otherwise it is always 0)
-              delta=f"{100 * (rate - overall_rate):+.1f} pts vs all" if where else None,
-              delta_color="inverse",
-              help=f"95% CI {low:.1%}–{high:.1%}")
-    c3.metric("HbA1c tested", f"{kpi['tested']:.1%}")
-    c4.metric("Mean length of stay", f"{kpi['los']:.1f} days")
-
-    breakdown_label = st.selectbox("Break down readmission rate by", list(BREAKDOWNS), index=2,
-                                   key="hotspot_breakdown")
-    column = BREAKDOWNS[breakdown_label]
-    groups = query(f"""
-        SELECT {column} AS grp, COUNT(*) AS n, SUM(readmit_30) AS readmitted
-        {BASE_QUERY} {where}
-        GROUP BY 1""", params)
-    groups = add_rate_and_ci(groups[groups["n"] >= min_n].copy())
-    # Excess readmissions = how many more than expected at the hospital-wide rate.
-    # A large excess = many avoidable readmissions -> where a nurse has most impact.
-    groups["excess"] = groups["readmitted"] - groups["n"] * overall_rate
-    groups["above_average"] = groups["ci_low"] > overall_rate          # whole CI above the average
-    groups = groups.sort_values("rate")                                 # sorted by value
-
-    left, right = st.columns([3, 2])
-    with left:
-        st.subheader(f"30-day readmission rate by {breakdown_label.lower()}")
-        st.caption("Dot = rate, line = 95% CI. Blue = the whole CI is above the hospital-wide rate.")
-        colors = np.where(groups["above_average"], BLUE, GREY).tolist()
-        fig = go.Figure(dot_with_ci(groups, "rate", "ci_low", "ci_high", "Readmitted < 30 days",
-                                    colors, "n", "readmitted", show_label=False))
-        fig.add_vline(x=100 * overall_rate, line_dash="dash", line_color=INK,
-                      annotation_text=f"all encounters {overall_rate:.1%}", annotation_position="top")
-        st.plotly_chart(style(fig, len(groups), "Readmitted within 30 days (%)"), width="stretch")
-
-    with right:
-        st.subheader("Where would a nurse prevent most readmissions?")
-        st.caption("Excess = readmissions above what the hospital-wide rate would give. "
-                   "Large excess = high rate × many patients.")
-        table = groups.sort_values("excess", ascending=False)[["grp", "n", "readmitted", "rate", "excess"]]
-        st.dataframe(
-            table.rename(columns={"grp": breakdown_label, "n": "Encounters", "readmitted": "Readmitted",
-                                  "rate": "Rate", "excess": "Excess readmissions"}),
-            hide_index=True, width="stretch",
-            column_config={"Rate": st.column_config.NumberColumn(format="percent"),
-                           "Excess readmissions": st.column_config.NumberColumn(format="%.0f")})
-
-# ===========================================================================
-# Tab 3 — HbA1c testing (diabetes care lead), descriptive
-# ===========================================================================
-with tab_hba1c:
-    st.caption("**User:** diabetes care lead · **Question:** where is HbA1c testing still rare, and "
-               "how do readmission rates differ by testing? · **Decision:** where to start a "
-               "routine-testing protocol. Crude rates only (descriptive).")
-
-    # --- KPIs: tested vs not tested in the filtered population ---------------------------
-    split = query(f"""
-        SELECT {TESTED} AS tested, COUNT(*) AS n, SUM(readmit_30) AS readmitted
-        {BASE_QUERY} {where}
-        GROUP BY 1""", params).set_index("tested")
-    split = add_rate_and_ci(split)
-    r_tested = split["rate"].get(1, np.nan)
-    r_untested = split["rate"].get(0, np.nan)
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("HbA1c tested", f"{kpi['tested']:.1%}",
-              help=f"{int(split['n'].get(1, 0)):,} of {int(kpi['n']):,} encounters")
-    c2.metric("Readmitted — tested", f"{r_tested:.1%}",
-              help=f"95% CI {split['ci_low'].get(1, np.nan):.1%}–{split['ci_high'].get(1, np.nan):.1%}")
-    c3.metric("Readmitted — not tested", f"{r_untested:.1%}",
-              help=f"95% CI {split['ci_low'].get(0, np.nan):.1%}–{split['ci_high'].get(0, np.nan):.1%}")
-    if {0, 1} <= set(split.index):
-        # Risk difference with a simple Wald 95% CI
-        diff = r_tested - r_untested
-        se = np.sqrt(sum(split.loc[g, "rate"] * (1 - split.loc[g, "rate"]) / split.loc[g, "n"] for g in (0, 1)))
-        c4.metric("Difference (tested − not)", f"{100 * diff:+.1f} pts",
-                  help=f"95% CI {100 * (diff - 1.96 * se):+.1f} to {100 * (diff + 1.96 * se):+.1f} pts. "
-                       "Crude: not adjusted for case mix.")
-
-    # --- Chart 1: readmission tested vs not tested, by group ------------------------------
-    hba1c_breakdown = st.selectbox("Compare tested vs not tested by", list(BREAKDOWNS),
-                                   index=list(BREAKDOWNS).index("Primary diagnosis"),
-                                   key="hba1c_breakdown")
-    column = BREAKDOWNS[hba1c_breakdown]
-    by_group = query(f"""
-        SELECT {column} AS grp,
-               COUNT(*)                                         AS n,
-               SUM({TESTED})                                    AS n_tested,
-               SUM(CASE WHEN {TESTED} = 1 THEN readmit_30 END)  AS readmitted_tested,
-               SUM(CASE WHEN {TESTED} = 0 THEN readmit_30 END)  AS readmitted_untested
-        {BASE_QUERY} {where}
-        GROUP BY 1""", params)
-    by_group = by_group[by_group["n"] >= min_n].fillna(0).copy()
-    by_group["n_untested"] = by_group["n"] - by_group["n_tested"]
-    by_group = by_group[(by_group["n_tested"] > 0) & (by_group["n_untested"] > 0)]
-    by_group = add_rate_and_ci(by_group, "readmitted_tested", "n_tested", prefix="t_")
-    by_group = add_rate_and_ci(by_group, "readmitted_untested", "n_untested", prefix="u_")
-    by_group = add_rate_and_ci(by_group, "n_tested", "n", prefix="test_")     # testing rate
-    by_group = by_group.sort_values("u_rate")                                 # sorted by value
+    c1.metric("Encounters", f"{int(total['n']):,}")
+    c2.metric("Early readmissions", f"{int(total['events']):,}", help="Readmitted within 30 days")
+    c3.metric("Overall rate", pct(total["rate"]))
+    c4.metric("Age-adjusted OR, ≥3 vs 0", f"{top['adjusted_OR']:.2f}",
+              help=f"95% CI {top['adjusted_ci_low']:.2f}–{top['adjusted_ci_high']:.2f}")
 
     left, right = st.columns(2)
     with left:
-        st.subheader(f"Readmission: tested vs not tested, by {hba1c_breakdown.lower()}")
-        st.caption("Dots = 30-day readmission rate, lines = 95% CI. Blue below grey = lower "
-                   "readmission when tested. Crude rates, all encounters.")
-        fig = go.Figure([
-            dot_with_ci(by_group, "u_rate", "u_ci_low", "u_ci_high", "Not tested", GREY,
-                        "n_untested", "readmitted_untested"),
-            dot_with_ci(by_group, "t_rate", "t_ci_low", "t_ci_high", "HbA1c tested", BLUE,
-                        "n_tested", "readmitted_tested"),
-        ])
-        st.plotly_chart(style(fig, len(by_group), "Readmitted within 30 days (%)"), width="stretch")
-
+        st.subheader("Readmission rate by prior-year admissions")
+        groups["label"] = groups["prior_admissions"] + " prior admissions"
+        st.plotly_chart(rate_chart(groups, "label", "≥3 prior admissions", total["rate"], "overall"),
+                        width="stretch")
+        st.caption("Bars = observed rate; lines = 95% Wilson CI. n = encounters in the group.")
     with right:
-        st.subheader(f"Where is HbA1c testing rare? By {hba1c_breakdown.lower()}")
-        st.caption("Share of encounters with an HbA1c test, 95% CI. Groups with low testing and a "
-                   "clear benefit are where a routine-testing protocol would change most.")
-        testing = by_group.sort_values("test_rate")
-        fig = go.Figure(dot_with_ci(testing, "test_rate", "test_ci_low", "test_ci_high",
-                                    "HbA1c tested", BLUE, "n", "n_tested", show_label=False))
-        fig.add_vline(x=100 * kpi["tested"], line_dash="dash", line_color=INK,
-                      annotation_text=f"filtered average {kpi['tested']:.1%}", annotation_position="top")
-        st.plotly_chart(style(fig, len(testing), "Encounters with HbA1c tested (%)"), width="stretch")
+        st.subheader("Odds ratios vs no prior admission (log scale)")
+        fig = go.Figure()
+        y = groups["prior_admissions"] + " vs 0"
+        for kind, color, symbol, dy in [("crude", GREY, "circle", -0.12), ("adjusted", BLUE, "square", 0.12)]:
+            est, lo, hi = groups[f"{kind}_OR"], groups[f"{kind}_ci_low"], groups[f"{kind}_ci_high"]
+            fig.add_trace(go.Scatter(
+                x=est, y=np.arange(len(groups)) + dy, mode="markers",
+                name="Crude" if kind == "crude" else "Age-adjusted",
+                marker={"color": color, "symbol": symbol, "size": 11},
+                error_x={"type": "data", "symmetric": False, "color": color, "thickness": 1.5, "width": 0,
+                         "array": (hi - est).fillna(0), "arrayminus": (est - lo).fillna(0)},
+                customdata=np.stack([y, [or_text(e, l, h) for e, l, h in zip(est, lo, hi)]], axis=1),
+                hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]}<extra></extra>"))
+        fig.add_vline(x=1, line_color=MUTED, line_width=1)
+        fig.update_layout(height=300, margin={"l": 10, "r": 10, "t": 40, "b": 50}, plot_bgcolor="white",
+                          xaxis={"type": "log", "title": "Odds ratio (95% CI)", "gridcolor": LIGHT,
+                                 "tickvals": [1, 1.5, 2, 3, 4, 5]},
+                          yaxis={"tickvals": list(range(len(groups))), "ticktext": list(y),
+                                 "autorange": "reversed"},
+                          legend={"orientation": "h", "y": 1.12, "x": 0})
+        st.plotly_chart(fig, width="stretch")
+        st.caption("Grey circle = crude; blue square = adjusted for age (10-year bands). "
+                   "Group 0 is the reference (OR = 1).")
 
-    # --- Chart 2: readmission by HbA1c result (Strack's 4 groups) --------------------------
-    with st.container():
-        st.subheader("Readmission by HbA1c result")
-        st.caption("The 4 groups of Strack et al. (2014). Above 8% = poorly controlled diabetes; "
-                   "'med changed' = diabetes medication changed during the stay.")
-        result = query(f"""
-            SELECT {HBA1C_GROUP} AS grp, COUNT(*) AS n, SUM(readmit_30) AS readmitted
-            {BASE_QUERY} {where}
-            GROUP BY 1 ORDER BY 1 DESC""", params)
-        result = add_rate_and_ci(result)
-        result["grp"] = result["grp"].str[2:]                  # drop the "1 " sort prefix
-        colors = [GREY if g == "Not measured" else BLUE for g in result["grp"]]
-        fig = go.Figure(dot_with_ci(result, "rate", "ci_low", "ci_high", "Readmitted < 30 days",
-                                    colors, "n", "readmitted", show_label=False))
-        st.plotly_chart(style(fig, len(result), "Readmitted within 30 days (%)"), width="stretch")
+    st.subheader("Main results table")
+    table = pd.DataFrame({
+        "Prior-year hospital admissions": mt["prior_admissions"],
+        "Early readmissions / total encounters": [f"{int(e):,} / {int(n):,}" for e, n in zip(mt["events"], mt["n"])],
+        "Rate (%)": [f"{100 * r:.2f}" for r in mt["rate"]],
+        "Crude OR (95% CI)": ["" if g == "Total" else or_text(v, lo, hi) for g, v, lo, hi in
+                              zip(mt["prior_admissions"], mt["crude_OR"], mt["crude_ci_low"], mt["crude_ci_high"])],
+        "Age-adjusted OR (95% CI)": ["" if g == "Total" else or_text(v, lo, hi) for g, v, lo, hi in
+                                     zip(mt["prior_admissions"], mt["adjusted_OR"], mt["adjusted_ci_low"],
+                                         mt["adjusted_ci_high"])],
+    })
+    st.dataframe(table, hide_index=True, width="stretch")
+    st.caption("Logistic regression (statsmodels), all cleaned encounters; 95% CIs use cluster-robust "
+               "standard errors by patient (patient_nbr), because one patient can have several "
+               "encounters. These are associations, not causal effects. Source: results/main_table.csv "
+               "(analysis/main_table.py).")
+
+# ===========================================================================
+# Tab 2 — explore by group (OLAP, descriptive)
+# ===========================================================================
+def explore() -> None:
+    purpose("Hospital quality manager.",
+            "Does the rise in readmission with prior admissions hold in a chosen group of patients, "
+            "and where in the hospital are early readmissions concentrated?",
+            "Which units, admission routes or discharge pathways to review first.")
+    st.caption("Descriptive, unadjusted rates from the star schema (data/warehouse.duckdb). "
+               "Filters apply to everything on this tab; empty = all values.")
+
+    cols = st.columns(3)
+    selected = {label: cols[i % 3].multiselect(label, options(column), key=f"f_{label}")
+                for i, (label, column) in enumerate(FILTERS.items())}
+    where, params = where_clause(selected)
+
+    sel = query(f"SELECT COUNT(*) AS n, SUM(readmit_30) AS events {BASE_QUERY} {where}", params).iloc[0]
+    if sel["n"] == 0:
+        st.warning("No encounters match these filters.")
+        return
+    sel_rate = sel["events"] / sel["n"]
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Encounters selected", f"{int(sel['n']):,}", f"{sel['n'] / 99340:.1%} of all", delta_color="off")
+    m2.metric("Early readmissions", f"{int(sel['events']):,}")
+    m3.metric("Rate in selection", pct(sel_rate))
+
+    st.subheader("1 · Slice / dice: readmission by prior-year admissions in the selection")
+    by_prior = query(f"""SELECT {PRIOR_GROUP} AS grp, COUNT(*) AS n, SUM(readmit_30) AS events
+                         {BASE_QUERY} {where} GROUP BY 1""", params)
+    by_prior = add_rate(by_prior.set_index("grp").reindex(GROUP_ORDER).dropna().reset_index())
+    by_prior["n"] = by_prior["n"].astype(int)
+    by_prior["events"] = by_prior["events"].astype(int)
+    by_prior["label"] = by_prior["grp"] + " prior admissions"
+    st.plotly_chart(rate_chart(by_prior, "label", "≥3 prior admissions", sel_rate, "selection"),
+                    width="stretch")
+    if (by_prior["n"] < 100).any():
+        st.caption("Some groups have fewer than 100 encounters: their rates are unstable (wide CIs).")
+
+    st.subheader("2 · Roll-up / drill-down: where are early readmissions?")
+    d1, d2 = st.columns([1, 2])
+    dimension = d1.selectbox("Dimension", list(HIERARCHIES), key="dim")
+    parent_col, child_col = HIERARCHIES[dimension]
+    rollup = query(f"""SELECT {parent_col} AS level, COUNT(*) AS n, SUM(readmit_30) AS events
+                       {BASE_QUERY} {where} GROUP BY 1""", params)
+    rollup = add_rate(rollup).sort_values("rate", ascending=False)
+    parent = d2.selectbox("Drill down into", ["(none, show roll-up only)"] + rollup["level"].tolist(),
+                          key="drill")
+    min_n = d1.number_input("Hide levels with fewer encounters than", 0, 5000, 30, step=10)
+
+    shown = rollup[rollup["n"] >= min_n]
+    highlight = parent if parent in shown["level"].values else shown["level"].iloc[0] if len(shown) else None
+    st.markdown(f"**Roll-up: {dimension.lower()} (grouped)**")
+    st.plotly_chart(rate_chart(shown, "level", highlight, sel_rate, "selection"), width="stretch")
+
+    if parent != "(none, show roll-up only)":
+        w2, p2 = where_clause(selected, [f"{parent_col} = ?"])
+        drill = query(f"""SELECT CAST({child_col} AS VARCHAR) AS level, COUNT(*) AS n, SUM(readmit_30) AS events
+                          {BASE_QUERY} {w2} GROUP BY 1""", p2 + (parent,))
+        drill = add_rate(drill).sort_values("rate", ascending=False)
+        parent_row = rollup[rollup["level"] == parent].iloc[0]
+        hidden = drill[drill["n"] < min_n]
+        st.markdown(f"**Drill-down: '{parent}' by detailed {dimension.lower()}**")
+        st.plotly_chart(rate_chart(drill[drill["n"] >= min_n], "level", None, parent_row["rate"], parent),
+                        width="stretch")
+        check = "matches" if drill["n"].sum() == parent_row["n"] else "DOES NOT match"
+        st.caption(f"Sum check: detailed levels add up to {int(drill['n'].sum()):,} encounters, which {check} "
+                   f"the parent group ({int(parent_row['n']):,}). "
+                   + (f"{len(hidden)} level(s) with fewer than {min_n} encounters hidden." if len(hidden) else ""))
+    st.caption("A high rate in a small group may be chance; read the CI and n before acting. "
+               "Groups differ in age and case mix; these rates are not adjusted.")
+
+# ===========================================================================
+# Tab 3 — data quality
+# ===========================================================================
+def data_quality() -> None:
+    purpose("Hospital quality manager; analysts reading the results.",
+            "How many encounters were removed and why, and how complete and valid are the fields used?",
+            "Whether the data are fit to answer the question, and which fields to read with care.")
+
+    log = pd.read_csv(QUALITY_DIR / "cleaning_log.csv")
+    raw_n, final_n = int(log["rows_before"].iloc[0]), int(log["rows_after"].iloc[-1])
+    q1, q2, q3 = st.columns(3)
+    q1.metric("Raw encounters", f"{raw_n:,}")
+    q2.metric("Removed", f"{raw_n - final_n:,}", f"-{(raw_n - final_n) / raw_n:.1%}", delta_color="off")
+    q3.metric("Analysis sample", f"{final_n:,}")
+
+    st.subheader("Sample selection (cleaning rules)")
+    st.dataframe(log.rename(columns={"rule": "Rule", "rows_before": "Encounters before",
+                                     "rows_after": "Encounters after", "rows_removed": "Removed",
+                                     "detail": "Detail"}),
+                 hide_index=True, width="stretch")
+
+    st.subheader("Missing values before and after cleaning")
+    comp = pd.read_csv(QUALITY_DIR / "completeness.csv")
+    comp = comp[~comp["column"].str.endswith("_group")].sort_values("pct_missing_before")
+    fig = go.Figure()
+    fig.add_trace(go.Bar(y=comp["column"], x=comp["pct_missing_before"], orientation="h", name="Raw",
+                         marker_color=GREY, text=[f"{v:.2f}%" for v in comp["pct_missing_before"]],
+                         textposition="outside", cliponaxis=False))
+    fig.add_trace(go.Bar(y=comp["column"], x=comp["pct_missing_after"].fillna(0), orientation="h",
+                         name="Cleaned", marker_color=BLUE,
+                         text=["column dropped" if pd.isna(v) else f"{v:.2f}%" for v in comp["pct_missing_after"]],
+                         textposition="outside", cliponaxis=False))
+    fig.update_layout(barmode="group", height=60 * len(comp) + 100, plot_bgcolor="white",
+                      margin={"l": 10, "r": 60, "t": 30, "b": 40},
+                      xaxis={"title": "Missing ('?') — % of encounters", "ticksuffix": "%", "gridcolor": LIGHT,
+                             "range": [0, 115]},
+                      legend={"orientation": "h", "y": 1.08, "x": 0})
+    st.plotly_chart(fig, width="stretch")
+    st.caption("weight is dropped (97% missing). payer_code, medical_specialty and race keep a 'Missing' "
+               "category. HbA1c and glucose 'None' means the test was not done; it is not missing data.")
+
+    st.subheader("Quality checks (completeness, validity, consistency, uniqueness)")
+    qm = pd.read_csv(QUALITY_DIR / "quality_metrics.csv")
+    st.dataframe(qm.rename(columns={"dimension": "Dimension", "check": "Check", "before_pct": "Raw (% passing)",
+                                    "after_pct": "Cleaned (% passing)"})[
+                     ["Dimension", "Check", "Raw (% passing)", "Cleaned (% passing)"]],
+                 hide_index=True, width="stretch")
+    st.caption("Source: docs/quality/ (pipeline/03_clean.py, pipeline/04_quality.py). The dataset has no "
+               "hospital identifier or location, so no comparison between hospitals or map is possible.")
 
 
-st.divider()
-st.caption("Notes: dashboard rates are crude (not adjusted for case mix) and use all encounters; "
-           "adjusted odds ratios (first encounter per patient) are in the Prior admissions tab and "
-           "the report. All results are associations from observational data, not proof of cause. "
-           "No map is shown because the dataset has no hospital location. Groups smaller than the "
-           "slider value are hidden because their rates are unstable.")
+tab_main, tab_explore, tab_quality = st.tabs(["Main result", "Explore by group", "Data quality"])
+with tab_main:
+    main_result()
+with tab_explore:
+    explore()
+with tab_quality:
+    data_quality()
