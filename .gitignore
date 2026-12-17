@@ -18,3 +18,9 @@ report/report_print.html
 report/report_*_print.html
 report/slides/slides_print.html
 report/slides_en/slides_print.html
+
+# LaTeX build files
+report/latex/*.aux
+report/latex/*.log
+report/latex/*.out
+report/latex/*.toc

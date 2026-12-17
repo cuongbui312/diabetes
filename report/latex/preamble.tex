@@ -1,0 +1,121 @@
+% Shared preamble for report_vi.tex and report_en.tex.
+% Compile with XeLaTeX (e.g. `tectonic report/latex/report_vi.tex`): fontspec + polyglossia.
+% Each main file sets its language with \setmainlanguage{...} right after \input{preamble}.
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\usepackage[a4paper,top=22mm,bottom=24mm,left=24mm,right=22mm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{newunicodechar}
+\usepackage{etoolbox}
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../../viz/figures/}}
+
+% Colours (same as the dashboard and slides: Okabe-Ito blue)
+\definecolor{ink}{HTML}{0B3C5D}
+\definecolor{blue}{HTML}{0072B2}
+\definecolor{rowgrey}{HTML}{F2F6F9}
+\definecolor{note}{HTML}{555555}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black}
+
+% Symbols that the text font may lack
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{∈}{\ensuremath{\in}}
+
+% Inline code: column names, files, commands (breakable after / . _)
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+% Headings
+\titleformat{\section}{\Large\bfseries}{\thesection.}{0.5em}{}[{\titlerule[1pt]}]
+\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{2ex}{1.5ex}
+\newcommand{\appendixheadings}{%
+  \titleformat{\section}{\Large\bfseries}{\appendixname~\thesection.}{0.5em}{}[{\titlerule[1pt]}]}
+\pretocmd{\section}{\clearpage}{}{}
+
+% Body text
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6ex plus 0.2ex}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=0.2ex,topsep=0.4ex,parsep=0pt}
+\renewcommand{\arraystretch}{1.25}
+
+% Captions: figure caption below, table caption above; small grey text
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false}
+\captionsetup[table]{position=top,font=normalsize,textfont=bf}
+
+% Figures keep the numbers used in the text (Figure 4 is in Appendix B, A1-A3 in Appendix A)
+\newcommand{\reportfigure}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{#1}
+    \renewcommand{\thefigure}{#2}%
+    \caption{#3}
+  \end{figure}}
+
+% Note under a table
+\newcommand{\tablenote}[1]{\par\vspace{-0.5ex}{\small\itshape #1\par}\medskip}
+
+% Column types for tables
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Quoted research question
+\newtcolorbox{question}{colback=white,colframe=black,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt}
+
+% Page style: page number bottom centre, short title top
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+
+% Cover page: each main file defines \CoverTopic, \CoverTitle, \CoverQuestion, \CoverData,
+% \CoverTeam (table rows: team & role & members), labels, and the optional instructor below.
+\newcommand{\Instructor}{}          % e.g. TS. Nguyễn Văn A (left out when empty)
+\newcommand{\makecover}{%
+  \hypersetup{pageanchor=false}%
+  \begin{titlepage}
+    \raggedright
+    \vspace*{\fill}
+    {\bfseries \CoverTopic\par}
+    \vspace{8mm}
+    {\fontsize{24}{29}\selectfont\bfseries \CoverTitle\par}
+    \vspace{8mm}
+    \begin{question}\large \CoverQuestion\end{question}
+    \vspace{10mm}
+    {\small
+    \begin{tabularx}{\linewidth}{@{}P{0.12\linewidth}LP{0.38\linewidth}@{}}
+      \toprule
+      \textbf{\LabelTeam} & \textbf{\LabelRole} & \textbf{\LabelMembers}\\
+      \midrule
+      \CoverTeam
+      \bottomrule
+    \end{tabularx}\par}
+    \vspace{10mm}
+    {\small
+    \CoverData\par
+    \ifdefempty{\Instructor}{}{\LabelInstructor: \textbf{\Instructor}\par}
+}
+    \vspace*{\fill}
+  \end{titlepage}
+  \hypersetup{pageanchor=true}}
+
+% Table of contents without paragraph spacing (fits on one page)
+\newcommand{\contents}{\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup}
