@@ -1,0 +1,13 @@
+<section id="question" lang="en">
+<p class="eyebrow">Context</p>
+<h2>Research question</h2>
+<div class="callout" style="margin-bottom:56px"><p style="font-size:36px;line-height:1.4">Among patients with diabetes admitted to hospital, is the <b>number of inpatient admissions in the previous 12 months</b> associated with <b>readmission within 30 days</b> of discharge, after adjusting for age?</p></div>
+<div class="cards big">
+<div class="card rise" style="--i:0"><p class="role">Unit of analysis</p><p>One inpatient encounter</p></div>
+<div class="card rise" style="--i:1"><p class="role">Exposure</p><p><span style="color:#0B2A3F"><b>number_inpatient</b></span>: 0 (reference) / 1 / 2 / ≥3</p></div>
+<div class="card rise" style="--i:2"><p class="role">Outcome</p><p><b>readmit_30</b> = 1 if readmitted = “&lt;30”</p></div>
+<div class="card rise" style="--i:3"><p class="role">Model</p><p>Logistic regression, adjusted for age; 95% CI cluster-robust by patient</p></div>
+</div>
+<div class="foot"><p>Context</p><p class="pg"></p></div>
+<aside>(1:30–2:15) The question: is the number of inpatient admissions in the previous 12 months associated with readmission within 30 days, after adjusting for age? The unit of analysis is the encounter. The exposure has four groups, with zero admissions as the reference. The outcome is readmission in under 30 days. The model is logistic regression, and because one patient can have several encounters, the confidence intervals use cluster-robust standard errors by patient. We chose this variable because it is already in the record and needs no extra test.</aside>
+</section>

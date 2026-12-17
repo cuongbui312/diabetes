@@ -113,11 +113,13 @@ Adjusted OR: adjusted for age (10-year bands). 95% CI: cluster-robust standard e
 
 ## Status
 
-- Report (Vietnamese): [report/report_vi.md](report/report_vi.md), PDF built with
-  `python report/build_pdf.py` -> `report/BaoCao_TaiNhapVien_DaiThaoDuong.pdf`.
-  Slides (Vietnamese, 15 slides / 15 minutes): source in [report/slides/](report/slides/), PDF built with
-  `python report/slides/build_slides.py` -> `report/Slides_TaiNhapVien_DaiThaoDuong.pdf`, speaker notes in
-  `report/slides/ghi_chu_thuyet_trinh.md`. `documents/` (project plan)
-  will be recreated.
+- Report, Vietnamese and English: [report/report_vi.md](report/report_vi.md),
+  [report/report_en.md](report/report_en.md). PDFs built with `python report/build_pdf.py [vi|en|all]` ->
+  `report/BaoCao_TaiNhapVien_DaiThaoDuong.pdf`, `report/Report_Readmission_Diabetes_EN.pdf`.
+- Slides (15 slides / 15 minutes), Vietnamese and English: source in [report/slides/](report/slides/) and
+  [report/slides_en/](report/slides_en/). PDFs built with `python report/slides/build_slides.py [vi|en|all]` ->
+  `report/Slides_TaiNhapVien_DaiThaoDuong.pdf`, `report/Slides_Readmission_Diabetes_EN.pdf`; speaker notes in
+  `report/slides/ghi_chu_thuyet_trinh.md` and `report/slides_en/speaker_notes.md`.
+- `documents/` (project plan) will be recreated.
 - The dashboard was rebuilt around the main question: tabs *Main result* (results/main_table.csv),
   *Explore by group* (slice / dice / roll-up / drill-down on the star schema) and *Data quality*.

@@ -1,27 +1,29 @@
 """
-Build the Vietnamese PDF report: report/report_vi.md -> report/BaoCao_TaiNhapVien_DaiThaoDuong.pdf
+Build the PDF report, in Vietnamese (default) or English:
+    report/report_vi.md -> report/BaoCao_TaiNhapVien_DaiThaoDuong.pdf
+    report/report_en.md -> report/Report_Readmission_Diabetes_EN.pdf
 
 How it works
-  1. Convert report_vi.md (Markdown) to HTML with the `markdown` library.
+  1. Convert the report (Markdown) to HTML with the `markdown` library.
   2. Add a cover page, a table of contents and print styling (A4, page numbers).
   3. Print the HTML to PDF with headless Google Chrome / Chromium.
 
 The figures are read from viz/figures/ (run `python run_all.py viz` first).
-Fill in the COVER settings below (instructor, member names), then run:
-    python report/build_pdf.py
+Fill in INSTRUCTOR and MEMBERS below, then run:
+    python report/build_pdf.py        (Vietnamese)
+    python report/build_pdf.py en     (English)
+    python report/build_pdf.py all    (both)
 """
 import html
 import shutil
 import subprocess
+import sys
 from datetime import date
 from pathlib import Path
 
 import markdown
 
 REPORT_DIR = Path(__file__).resolve().parent
-SOURCE = REPORT_DIR / "report_vi.md"
-HTML_FILE = REPORT_DIR / "report_vi_print.html"        # intermediate file (git-ignored)
-PDF_FILE = REPORT_DIR / "BaoCao_TaiNhapVien_DaiThaoDuong.pdf"
 
 CHROME_CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",   # macOS
@@ -29,24 +31,42 @@ CHROME_CANDIDATES = [
 ]
 
 # ---------------------------------------------------------------------------
-# Cover page: fill in the names. Empty values are left out.
+# Cover page: fill in the names (same for both languages). Empty values are left out.
 # ---------------------------------------------------------------------------
-COVER = {
-    "course": "Học phần: Lưu trữ và quản trị dữ liệu",
-    "topic": "Chủ đề 1: Ứng dụng thống kê trong y học: phân tích dữ liệu lâm sàng và dịch tễ",
-    "instructor": "",                      # e.g. "TS. Nguyễn Văn A"
-    "team": [                              # (pair, responsibility, member names)
-        ("Cặp A", "Kỹ thuật dữ liệu: thu thập, tích hợp, làm sạch, chất lượng, kho hình sao", ""),
-        ("Cặp B", "Thống kê: bảng kết quả chính, hồi quy logistic", ""),
-        ("Cặp C", "Trực quan và truyền thông: hình, dashboard, báo cáo", ""),
-    ],
-    "links": [
-        ("Mã nguồn", "https://github.com/cuongbui312/diabetes"),
-        ("Dashboard", "https://hust-diabetes.streamlit.app"),
-    ],
+INSTRUCTOR = ""                                   # e.g. "TS. Nguyễn Văn A"
+MEMBERS = {"A": "", "B": "", "C": ""}             # member names per pair
+LINKS = [("Code", "https://github.com/cuongbui312/diabetes"),
+         ("Dashboard", "https://hust-diabetes.streamlit.app")]
+
+LANGS = {
+    "vi": {
+        "source": "report_vi.md", "pdf": "BaoCao_TaiNhapVien_DaiThaoDuong.pdf", "html_lang": "vi",
+        "course": "Học phần: Lưu trữ và quản trị dữ liệu",
+        "topic": "Chủ đề 1: Ứng dụng thống kê trong y học: phân tích dữ liệu lâm sàng và dịch tễ",
+        "question": ("Ở bệnh nhân đái tháo đường nhập viện, số lần nhập viện nội trú trong 12 tháng trước có "
+                     "liên quan đến tái nhập viện trong vòng 30 ngày sau xuất viện không, sau khi hiệu chỉnh theo tuổi?"),
+        "team": [("Cặp A", "Kỹ thuật dữ liệu: thu thập, tích hợp, làm sạch, chất lượng, kho hình sao"),
+                 ("Cặp B", "Thống kê: bảng kết quả chính, hồi quy logistic"),
+                 ("Cặp C", "Trực quan và truyền thông: hình, dashboard, báo cáo")],
+        "labels": {"team": "Nhóm", "role": "Nhiệm vụ", "members": "Thành viên", "instructor": "Giảng viên",
+                   "date": "Ngày", "contents": "Mục lục", "Code": "Mã nguồn", "Dashboard": "Dashboard"},
+        "date_format": "%d/%m/%Y",
+    },
+    "en": {
+        "source": "report_en.md", "pdf": "Report_Readmission_Diabetes_EN.pdf", "html_lang": "en",
+        "course": "Course: Data Storage and Management",
+        "topic": "Topic 1: Statistics application in medicine: clinical and epidemiological data analysis",
+        "question": ("Among patients with diabetes admitted to hospital, is the number of inpatient admissions in "
+                     "the previous 12 months associated with readmission within 30 days of discharge, after "
+                     "adjusting for age?"),
+        "team": [("Pair A", "Data engineering: collection, integration, cleaning, quality, star schema"),
+                 ("Pair B", "Statistics: main results table, logistic regression"),
+                 ("Pair C", "Visualization & communication: figures, dashboard, report")],
+        "labels": {"team": "Team", "role": "Responsibility", "members": "Members", "instructor": "Instructor",
+                   "date": "Date", "contents": "Contents", "Code": "Code", "Dashboard": "Dashboard"},
+        "date_format": "%d %B %Y",
+    },
 }
-QUESTION = ("Ở bệnh nhân đái tháo đường nhập viện, số lần nhập viện nội trú trong 12 tháng trước có liên quan "
-            "đến tái nhập viện trong vòng 30 ngày sau xuất viện không, sau khi hiệu chỉnh theo tuổi?")
 
 CSS = """
 @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
@@ -94,33 +114,35 @@ def find_chrome() -> str:
     raise FileNotFoundError("Google Chrome / Chromium not found: install it or edit CHROME_CANDIDATES")
 
 
-def cover_html(title: str, intro_html: str) -> str:
-    has_names = any(names for _, _, names in COVER["team"])
-    header = "<tr><th>Nhóm</th><th>Nhiệm vụ</th>" + ("<th>Thành viên</th>" if has_names else "") + "</tr>"
+def cover_html(cfg: dict, title: str, intro_html: str) -> str:
+    lab = cfg["labels"]
+    names = list(MEMBERS.values())
+    has_names = any(names)
+    header = (f"<tr><th>{lab['team']}</th><th>{lab['role']}</th>"
+              + (f"<th>{lab['members']}</th>" if has_names else "") + "</tr>")
     rows = ""
-    for pair, role, names in COVER["team"]:
-        names_cell = f"<td>{html.escape(names)}</td>" if has_names else ""
+    for (pair, role), member in zip(cfg["team"], names):
+        names_cell = f"<td>{html.escape(member)}</td>" if has_names else ""
         rows += f"<tr><td><b>{html.escape(pair)}</b></td><td>{html.escape(role)}</td>{names_cell}</tr>"
-    instructor = (f"<div>Giảng viên: <b>{html.escape(COVER['instructor'])}</b></div>"
-                  if COVER["instructor"] else "")
-    links = "".join(f"<div>{html.escape(k)}: <a href='{v}'>{v}</a></div>" for k, v in COVER["links"])
+    instructor = f"<div>{lab['instructor']}: <b>{html.escape(INSTRUCTOR)}</b></div>" if INSTRUCTOR else ""
+    links = "".join(f"<div>{html.escape(lab[k])}: <a href='{v}'>{v}</a></div>" for k, v in LINKS)
     return f"""
     <section class="cover">
-      <div class="course">{html.escape(COVER['course'])}<br>{html.escape(COVER['topic'])}</div>
+      <div class="course">{html.escape(cfg['course'])}<br>{html.escape(cfg['topic'])}</div>
       <h1>{html.escape(title)}</h1>
-      <div class="question">{html.escape(QUESTION)}</div>
+      <div class="question">{html.escape(cfg['question'])}</div>
       <table>{header}{rows}</table>
-      <div class="meta">{intro_html}{instructor}{links}<div>Ngày: {date.today():%d/%m/%Y}</div></div>
+      <div class="meta">{intro_html}{instructor}{links}<div>{lab['date']}: {date.today().strftime(cfg['date_format'])}</div></div>
     </section>"""
 
 
-def main() -> None:
-    missing = [p for p in ["fig01_missing_raw", "fig09_forest_plot"]
-               if not (REPORT_DIR.parent / "viz" / "figures" / f"{p}.png").exists()]
-    if missing:
-        raise SystemExit("Figures not found in viz/figures/: run `python run_all.py viz` first.")
+def build(lang: str) -> None:
+    cfg = LANGS[lang]
+    source = REPORT_DIR / cfg["source"]
+    html_file = REPORT_DIR / f"report_{lang}_print.html"      # intermediate file (git-ignored)
+    pdf_file = REPORT_DIR / cfg["pdf"]
 
-    text = SOURCE.read_text(encoding="utf-8")
+    text = source.read_text(encoding="utf-8")
     # Title line and the short intro before section 1 go on the cover; the rest is the body
     first_line, rest = text.split("\n", 1)
     title = first_line.lstrip("# ").strip()
@@ -132,18 +154,29 @@ def main() -> None:
                            extension_configs={"toc": {"toc_depth": "2-3"}})
     body_html = md.convert(body)
     page = f"""<!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><title>{html.escape(title)}</title>
+<html lang="{cfg['html_lang']}"><head><meta charset="utf-8"><title>{html.escape(title)}</title>
 <style>{CSS}</style></head><body>
-{cover_html(title, intro_html)}
-<section class="toc-page"><h2>Mục lục</h2><div class="toc">{md.toc}</div></section>
+{cover_html(cfg, title, intro_html)}
+<section class="toc-page"><h2>{cfg['labels']['contents']}</h2><div class="toc">{md.toc}</div></section>
 {body_html}
 </body></html>"""
-    HTML_FILE.write_text(page, encoding="utf-8")
+    html_file.write_text(page, encoding="utf-8")
 
     subprocess.run([find_chrome(), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-                    f"--print-to-pdf={PDF_FILE}", HTML_FILE.as_uri()],
+                    f"--print-to-pdf={pdf_file}", html_file.as_uri()],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    print(f"Written: {PDF_FILE}")
+    print(f"Written: {pdf_file}")
+
+
+def main() -> None:
+    if not (REPORT_DIR.parent / "viz" / "figures" / "fig09_forest_plot.png").exists():
+        raise SystemExit("Figures not found in viz/figures/: run `python run_all.py viz` first.")
+    arg = sys.argv[1] if len(sys.argv) > 1 else "vi"
+    langs = list(LANGS) if arg == "all" else [arg]
+    for lang in langs:
+        if lang not in LANGS:
+            raise SystemExit(f"Unknown language '{lang}': use vi, en or all.")
+        build(lang)
 
 
 if __name__ == "__main__":

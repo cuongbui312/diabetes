@@ -1,0 +1,18 @@
+<section id="cleaning" lang="en">
+<p class="eyebrow">Data management process</p>
+<h2>Cleaning and quality assurance</h2>
+<div class="split">
+<div class="fig"><img src="/_blob/74fbe6fc0c6e9cb8c14a204f824f797b" alt="Sample flow: 101,766 raw encounters, 3 with unknown gender and 2,423 expired or hospice encounters removed, leaving 99,340 encounters of 69,987 patients" style="width:700px;height:560px;object-fit:contain"></div>
+<div class="txt">
+<ul class="pts">
+<li><b>R1</b>: remove 3 encounters with unknown gender</li>
+<li><b>R2</b>: remove 2,423 expired / hospice encounters, which cannot be readmitted</li>
+<li><b>R3–R6</b>: drop weight and constant columns, recode “None” to “Not measured”, create readmit_30; row count unchanged</li>
+</ul>
+<div class="callout"><p><b>99,340 encounters · 69,987 patients</b>. Exposure, outcome and age are 100% complete and valid; encounter_id is unique.</p></div>
+<p class="tag">No imputation during cleaning; missing values are handled at the analysis step.</p>
+</div>
+</div>
+<div class="foot"><p>Source: docs/quality/cleaning_log.csv, quality_metrics.csv</p><p class="pg"></p></div>
+<aside>(4:15–5:15) Two rules remove rows: 3 encounters with unknown gender, and 2,423 encounters where the patient died or was discharged to hospice, because these patients cannot be readmitted and keeping them would bias the rate. The other rules do not change the row count. Final sample: 99,340 encounters of 69,987 patients. Quality is checked on four dimensions: completeness, validity, consistency and uniqueness. The pandera rules are mandatory: if one fails, the pipeline stops, so bad data never reach the analysis.</aside>
+</section>

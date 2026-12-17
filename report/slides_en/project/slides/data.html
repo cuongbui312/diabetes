@@ -1,0 +1,18 @@
+<section id="data" lang="en">
+<p class="eyebrow">Data</p>
+<h2>Data: availability, quality and coverage</h2>
+<div class="nums" style="margin-bottom:48px">
+<div class="num rise" style="--i:0"><p class="v">101,766</p><p class="l">raw encounters</p></div>
+<div class="num rise" style="--i:1"><p class="v">71,518</p><p class="l">patients</p></div>
+<div class="num rise" style="--i:2"><p class="v">130</p><p class="l">US hospitals, 1999–2008</p></div>
+<div class="num rise" style="--i:3"><p class="v">46.2%</p><p class="l">of encounters belong to patients with ≥2 encounters</p></div>
+</div>
+<h3>Three kinds of “missing”, handled differently</h3>
+<div class="cards" style="margin-top:20px">
+<div class="card"><p class="role">Truly missing (“?”)</p><p>Weight 96.9% → column dropped. Specialty 49.1%, payer 39.6% → “Missing” category</p></div>
+<div class="card"><p class="role">Administrative “unknown” codes</p><p>Admission type 10.2%, source 6.9%, discharge 4.6% → “Other / unknown” category</p></div>
+<div class="card"><p class="role">Test not done (“None”)</p><p>HbA1c 83.3%, glucose 94.7% → kept as a “Not measured” category</p></div>
+</div>
+<div class="foot"><p>Source: UCI #296 (Health Facts, Cerner); no hospital identifier or location</p><p class="pg"></p></div>
+<aside>(2:15–3:15) The data are public on UCI, extracted from the Health Facts electronic health record warehouse: 101,766 encounters of 71,518 patients in 130 hospitals. The three variables of the main question are 100% complete. Profiling showed three different kinds of missing values: truly missing, administrative “unknown” codes, and tests that were not done. The third kind is not missing data but information. Almost half of the encounters belong to patients admitted more than once, so the data are correlated. There is no hospital identifier, so there is no comparison between hospitals and no map.</aside>
+</section>

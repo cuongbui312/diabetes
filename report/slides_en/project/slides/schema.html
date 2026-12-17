@@ -1,0 +1,17 @@
+<section id="schema" lang="en">
+<p class="eyebrow">Storage</p>
+<h2>A star schema data warehouse in DuckDB</h2>
+<div class="split">
+<div class="fig"><img src="/_blob/38d886038b39330eaee448020db29abd" alt="Star schema: fact table fact_encounter in the centre, linked to dim_patient, dim_admission, dim_discharge, dim_diagnosis, dim_specialty and two bridge tables for diagnoses and medications" style="width:806px;height:560px;object-fit:contain"></div>
+<div class="txt">
+<div class="callout"><p><b>Grain: 1 row = 1 encounter</b> (99,340 rows in fact_encounter)</p></div>
+<ul class="pts">
+<li>5 dimensions: patient, admission, discharge, diagnosis, specialty</li>
+<li>Bridge tables for many-to-many links (3 diagnoses, several drugs per encounter), so fact rows are never duplicated</li>
+<li>OLTP → OLAP: rebuilt from the flat export of the Health Facts warehouse</li>
+</ul>
+</div>
+</div>
+<div class="foot"><p>Storage · data/warehouse.duckdb</p><p class="pg"></p></div>
+<aside>(5:15–6:00) The clean data are loaded into a DuckDB warehouse with a star schema. The grain of the fact table is one encounter. Five dimensions describe the patient, admission, discharge, diagnosis and specialty. Many-to-many relationships, such as three diagnoses or several drugs per encounter, go through bridge tables so fact rows are not duplicated. DuckDB enforces the primary and foreign keys; the dashboard opens the warehouse read-only.</aside>
+</section>
