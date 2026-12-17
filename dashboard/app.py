@@ -25,10 +25,13 @@ Tab 2 "Explore by group"  (descriptive OLAP on the star schema, unadjusted)
 
 Tab 3 "Data quality"
     User     : quality manager, analysts reading the results
-    Question : how many encounters were removed and why, and how complete are the fields?
+    Question : how good is the raw data before processing (missing values, 'unknown' codes, tests
+               not done, repeated patients), how many encounters were removed and why, and how
+               complete are the fields?
     Decision : whether the data are fit for this question; which fields to read with care
 
-Reads  : data/warehouse.duckdb (read-only), results/main_table.csv, docs/quality/*.csv
+Reads  : data/warehouse.duckdb (read-only), results/main_table.csv, docs/quality/*.csv,
+         viz/tables/fig01_*.csv and fig02_*.csv (raw-data assessment, viz/fig_data_quality.py)
 Run    : streamlit run dashboard/app.py
 """
 import subprocess
@@ -40,6 +43,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from plotly.subplots import make_subplots
 
 ROOT = Path(__file__).resolve().parents[1]
 PIPELINE_DIR = ROOT / "pipeline"
@@ -48,11 +52,29 @@ from common import WAREHOUSE_PATH, wilson_ci  # noqa: E402
 
 MAIN_TABLE = ROOT / "results" / "main_table.csv"
 QUALITY_DIR = ROOT / "docs" / "quality"
+VIZ_TABLES = ROOT / "viz" / "tables"          # numbers behind the report figures (raw-data assessment)
 # Fallback if the warehouse is missing (data/ is normally committed to git)
 BUILD_STEPS = ["00_download.py", "02_integrate.py", "03_clean.py", "05_load_star.py"]
 
 # Okabe-Ito: blue highlights, grey is context
 BLUE, GREY, INK, MUTED, LIGHT = "#0072B2", "#9A9A9A", "#222222", "#555555", "#EEEEEE"
+ORANGE = "#E69F00"
+
+# Raw-data assessment (same groups and labels as report Figure 1)
+RAW_KINDS = {  # kind in fig01 data -> (panel title, colour)
+    "Missing value (marked '?')": ("Missing value (marked '?')", BLUE),
+    "Administrative 'unknown' code": ("Administrative 'unknown' code", ORANGE),
+    "Test not done (value 'None')": ("Test not done (value 'None')", GREY),
+}
+RAW_LABELS = {
+    "weight": "weight (body weight)", "medical_specialty": "medical_specialty (admitting specialty)",
+    "payer_code": "payer_code (payer)", "race": "race", "diag_3": "diag_3 (secondary diagnosis 2)",
+    "diag_2": "diag_2 (secondary diagnosis 1)", "diag_1": "diag_1 (primary diagnosis)",
+    "admission_type_id": "admission_type_id (admission type)",
+    "admission_source_id": "admission_source_id (admission source)",
+    "discharge_disposition_id": "discharge_disposition_id (discharge destination)", "gender": "gender (sex)",
+    "max_glu_serum": "max_glu_serum (max serum glucose)", "A1Cresult": "A1Cresult (HbA1c)",
+}
 
 GROUP_ORDER = ["0", "1", "2", "≥3"]
 PRIOR_GROUP = """CASE WHEN f.number_inpatient = 0 THEN '0'
@@ -337,9 +359,64 @@ def explore() -> None:
 # ===========================================================================
 # Tab 3 — data quality
 # ===========================================================================
+def raw_quality() -> None:
+    """Assessment of the raw data before any processing (report Figures 1 and 2)."""
+    st.subheader("Raw data before processing")
+    st.caption("101,766 encounters of 71,518 patients, as downloaded from UCI (before integration and cleaning).")
+    missing = pd.read_csv(VIZ_TABLES / "fig01_missing_raw_data.csv")
+    per_patient = pd.read_csv(VIZ_TABLES / "fig02_encounters_per_patient_data.csv")
+
+    left, right = st.columns([3, 2])
+    with left:
+        st.markdown("**Missing values, 'unknown' codes and tests not done (% of 101,766 encounters)**")
+        kinds = list(RAW_KINDS)
+        sizes = [int((missing["kind"] == k).sum()) for k in kinds]
+        fig = make_subplots(rows=len(kinds), cols=1, shared_xaxes=True, vertical_spacing=0.09,
+                            row_heights=sizes, subplot_titles=[RAW_KINDS[k][0] for k in kinds])
+        for row, kind in enumerate(kinds, start=1):
+            part = missing[missing["kind"] == kind].sort_values("pct", ascending=False)
+            labels = [RAW_LABELS.get(c, c) for c in part["column"]]
+            text = [("<0.01%" if v < 0.01 else f"{v:.2f}%" if v < 1 else f"{v:.1f}%") + f"  ({n:,})"
+                    for v, n in zip(part["pct"], part["n"])]
+            fig.add_trace(go.Bar(
+                x=part["pct"], y=labels, orientation="h", marker_color=RAW_KINDS[kind][1],
+                text=text, textposition="outside", cliponaxis=False, textfont={"color": INK, "size": 12},
+                hovertemplate="<b>%{y}</b><br>%{x:.2f}% of encounters<extra></extra>"), row=row, col=1)
+            fig.update_yaxes(autorange="reversed", automargin=True, row=row, col=1)
+        fig.update_xaxes(range=[0, 125], ticksuffix="%", gridcolor=LIGHT, tickvals=[0, 20, 40, 60, 80, 100])
+        fig.update_xaxes(title_text="Share of all encounters (raw data)", row=len(kinds), col=1)
+        fig.update_annotations(font={"size": 13, "color": INK}, xanchor="left", x=0)
+        fig.update_layout(height=34 * len(missing) + 220, plot_bgcolor="white", showlegend=False,
+                          margin={"l": 10, "r": 30, "t": 30, "b": 50})
+        st.plotly_chart(fig, width="stretch")
+        st.caption("Three kinds of 'missing', handled differently: weight (96.9% missing) is dropped; "
+                   "payer_code and medical_specialty get a 'Missing' level; 'unknown' admission codes are "
+                   "grouped as 'Other / unknown'; 'None' for HbA1c and glucose means the test was not done "
+                   "and is kept as 'Not measured'. The exposure, outcome and age have no missing values.")
+    with right:
+        st.markdown("**Encounters per patient (71,518 patients)**")
+        repeated = per_patient.loc[per_patient["encounters_per_patient"] != "1", "patients"].sum()
+        colors = [GREY if str(k) == "1" else BLUE for k in per_patient["encounters_per_patient"]]
+        fig = go.Figure(go.Bar(
+            x=per_patient["encounters_per_patient"].astype(str), y=per_patient["patients"], marker_color=colors,
+            text=[f"{n:,}<br>({v:.1f}%)" for n, v in zip(per_patient["patients"], per_patient["pct"])],
+            textposition="outside", cliponaxis=False, textfont={"color": INK, "size": 12},
+            hovertemplate="%{x} encounter(s): %{y:,} patients<extra></extra>"))
+        fig.update_layout(height=34 * len(missing) + 220, plot_bgcolor="white", showlegend=False,
+                          margin={"l": 10, "r": 10, "t": 30, "b": 50},
+                          xaxis={"title": "Encounters per patient in the data", "type": "category"},
+                          yaxis={"title": "Patients", "gridcolor": LIGHT, "automargin": True, "tickformat": ",",
+                                 "range": [0, per_patient["patients"].max() * 1.18]})
+        st.plotly_chart(fig, width="stretch")
+        st.caption(f"{repeated:,} patients have 2 or more encounters; these encounters are 46.2% of all "
+                   "encounters. They are not independent, so the 95% CIs of the ORs use cluster-robust "
+                   "standard errors by patient.")
+
+
 def data_quality() -> None:
     purpose("Hospital quality manager; analysts reading the results.",
-            "How many encounters were removed and why, and how complete and valid are the fields used?",
+            "How good is the raw data before processing, how many encounters were removed and why, "
+            "and how complete and valid are the fields used?",
             "Whether the data are fit to answer the question, and which fields to read with care.")
 
     log = pd.read_csv(QUALITY_DIR / "cleaning_log.csv")
@@ -348,6 +425,8 @@ def data_quality() -> None:
     q1.metric("Raw encounters", f"{raw_n:,}")
     q2.metric("Removed", f"{raw_n - final_n:,}", f"-{(raw_n - final_n) / raw_n:.1%}", delta_color="off")
     q3.metric("Analysis sample", f"{final_n:,}")
+
+    raw_quality()
 
     st.subheader("Sample selection (cleaning rules)")
     st.dataframe(log.rename(columns={"rule": "Rule", "rows_before": "Encounters before",
