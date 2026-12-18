@@ -8,6 +8,7 @@ __pycache__/
 # OS / editor
 .DS_Store
 .vscode/
+.env
 
 # Row-level outputs (one row per encounter / patient): keep out of git like data/
 results/predicted_risk.csv

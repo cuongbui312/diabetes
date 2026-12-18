@@ -90,6 +90,7 @@ def add_outcome(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
+    cleaning_log.clear()
     make_output_folders()
     df = pd.read_parquet(DECODED_FILE)
     print(f"Start: {len(df):,} encounters")

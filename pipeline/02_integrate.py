@@ -147,6 +147,7 @@ def summarise_drug_classes(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
+    integration_log.clear()
     make_output_folders()
     print("Reading raw data ...")
     df = read_raw()

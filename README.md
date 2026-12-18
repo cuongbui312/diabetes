@@ -35,6 +35,37 @@ python run_all.py viz                # figures only (after pipeline + analysis)
 streamlit run dashboard/app.py
 ```
 
+## ETL Pipeline (Swagger UI + MinIO Versioning + PostgreSQL)
+
+The repository includes an event-driven ETL service built with **FastAPI (Swagger)**, **MinIO** (versioned object storage), and **PostgreSQL** (SQL star-schema warehouse), while keeping `data/warehouse.duckdb` synced for the Streamlit dashboard.
+
+### Start the full ETL stack with Docker Compose
+
+```bash
+docker compose up --build -d
+```
+
+Services started:
+- **Swagger UI (ETL API)**: http://localhost:8000/docs
+- **MinIO Console**: http://localhost:9001 (default credentials: `minioadmin` / `minioadmin`)
+- **PostgreSQL**: `localhost:5432` (database `diabetes_dw`, user/password `diabetes` / `diabetes`)
+- **Streamlit Dashboard**: http://localhost:8501
+
+### End-to-end ETL flow
+
+1. **Upload source CSVs via Swagger** — `POST /api/v1/sources/upload`
+   - Submit `diabetic_data.csv` (and optionally `IDS_mapping.csv`, `version_tag`, `description`).
+   - Validates required schema columns and saves a new immutable version in MinIO (`diabetes-datalake/raw/diabetic_data.csv`) with bucket versioning enabled + JSON manifest.
+2. **Inspect saved versions** — `GET /api/v1/sources/versions`
+   - Lists every MinIO `version_id`, checksum, size, tag, and timestamp.
+3. **Trigger ETL event (MinIO → SQL)** — `POST /api/v1/etl/trigger` (or MinIO bucket webhook `POST /api/v1/etl/webhook/minio`)
+   - Downloads the selected `version_id` (or latest) from MinIO.
+   - Runs profiling (`01`), integration (`02`), cleaning (`03`), Pandera quality rules (`04`), and feature engineering (`06`).
+   - Syncs processed `cleaned/` and `curated/` Parquet files back to MinIO.
+   - Bulk-loads the Star Schema into **PostgreSQL** (`dim_*`, `fact_encounter`, `bridge_*`) and records run lineage in `etl_run`.
+   - Syncs `data/warehouse.duckdb` (`sync_duckdb=true`) so the Streamlit dashboard reflects the latest load.
+4. **Verify SQL warehouse & run audit** — `GET /api/v1/warehouse/summary` and `GET /api/v1/etl/runs`
+
 ## Online dashboard (Streamlit Community Cloud)
 
 The dashboard is deployed at https://hust-diabetes.streamlit.app from this repository: branch `main`, main file
@@ -57,7 +88,10 @@ pipeline/  (Pair A: data engineering)
   common.py                paths, project rules (excluded discharge ids, seed), shared helpers
   groupings.py             category groupings shared by the star schema and the features
   lookups/                 reference tables we built: ICD-9 groups, drug classes
-  sql/                     star schema DDL + example OLAP queries
+  sql/                     star schema DDL (DuckDB + PostgreSQL) + example OLAP queries
+  minio_storage.py         versioned MinIO object storage client (raw / cleaned / curated zones)
+  load_postgres.py         PostgreSQL star-schema bulk loader (COPY) + etl_run audit store
+  etl_runner.py            event-driven ETL orchestrator (MinIO -> Transform -> PostgreSQL + DuckDB)
   00_download.py           download raw data from UCI (checksum-verified)
   01_profile.py            profile the raw data              -> docs/quality/profile_summary.md
   02_integrate.py          decode IDs, ICD-9 groups, drugs    -> data/cleaned/encounters_decoded.parquet
@@ -65,6 +99,13 @@ pipeline/  (Pair A: data engineering)
   04_quality.py            quality report + pandera rules     -> docs/quality/quality_report.md
   05_load_star.py          DuckDB star schema + OLAP examples -> data/warehouse.duckdb
   06_features.py           analysis variables + dictionary   -> data/curated/encounters.parquet
+
+api/                       FastAPI Swagger service (upload to MinIO, trigger ETL to SQL, audit & verify)
+  main.py                  Swagger endpoints (/api/v1/sources/upload, /api/v1/etl/trigger, etc.)
+  schemas.py               Pydantic request/response models
+
+docker-compose.yml         Full local ETL stack: MinIO + PostgreSQL + FastAPI Swagger + Streamlit
+Dockerfile                 Container image for the ETL API, pipeline, and dashboard
 
 analysis/  (Pair B: statistics)
   main_table.py            results table: crude and age-adjusted ORs by prior-year admissions
