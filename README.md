@@ -118,8 +118,10 @@ Adjusted OR: adjusted for age (10-year bands). 95% CI: cluster-robust standard e
   [report/latex/report_vi.pdf](report/latex/report_vi.pdf), [report/latex/report_en.pdf](report/latex/report_en.pdf).
 - Slides (25 slides / 20 minutes), Vietnamese and English: source in [report/slides/](report/slides/) and
   [report/slides_en/](report/slides_en/). PDFs built with `python report/slides/build_slides.py [vi|en|all]` ->
-  `report/Slides_TaiNhapVien_DaiThaoDuong.pdf`, `report/Slides_Readmission_Diabetes_EN.pdf`; speaker notes in
+  `report/Slides_TaiNhapVien_DaiThaoDuong.pdf`, `report/Slides_Readmission_Diabetes_EN.pdf`. Editable PowerPoint
+  with speaker notes: `python report/slides/build_pptx.py [vi|en|all]` -> the same names with `.pptx`. Speaker notes also in
   `report/slides/ghi_chu_thuyet_trinh.md` and `report/slides_en/speaker_notes.md`.
 - `documents/` (project plan) will be recreated.
 - The dashboard was rebuilt around the main question: tabs *Main result* (results/main_table.csv),
-  *Explore by group* (slice / dice / roll-up / drill-down on the star schema) and *Data quality*.
+  *Explore by group* (slice / dice / roll-up / drill-down on the star schema), *OLAP queries* (the example
+  queries of pipeline/sql/olap_examples.sql, run live, with charts) and *Data quality*.

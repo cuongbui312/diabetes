@@ -13,6 +13,7 @@ pandera>=0.20
 numpy>=1.26
 scipy>=1.12
 statsmodels>=0.14
+python-pptx>=1.0   # report/slides/build_pptx.py (editable PowerPoint export)
 scikit-learn>=1.4
 
 # Charts and dashboard
