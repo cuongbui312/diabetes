@@ -1,0 +1,14 @@
+<section id="system-flow" lang="en">
+<p class="eyebrow">System overview</p>
+<h2>Four Docker services and an event-driven ETL flow</h2>
+<div class="cards" style="margin-bottom:36px">
+<div class="card accent rise" style="--i:0"><p class="role">api · :8000/docs</p><h3>FastAPI Swagger</h3><p>Validates uploaded CSVs, lists versions, triggers ETL via API or webhook, and exposes run audit endpoints</p></div>
+<div class="card accent rise" style="--i:1"><p class="role">minio · :9000 / :9001</p><h3>MinIO Data Lake</h3><p>S3-versioned bucket (diabetes-datalake) across raw/, cleaned/ and curated/ Parquet zones with manifests</p></div>
+<div class="card accent rise" style="--i:2"><p class="role">postgres · :5432</p><h3>PostgreSQL 16</h3><p>Bulk COPY load of fact_encounter, 6 dimensions and 2 bridges, plus etl_run lineage and audit history</p></div>
+<div class="card accent rise" style="--i:3"><p class="role">dashboard · :8501</p><h3>DuckDB &amp; Streamlit</h3><p>Synced warehouse.duckdb mounted read-only for live OLAP queries and four stakeholder dashboard tabs</p></div>
+</div>
+<div class="callout"><p><b>Event-driven flow:</b> POST /sources/upload → Version in MinIO (raw/) → Trigger / Webhook → ETL + Pandera → Load PostgreSQL + Sync DuckDB → Analytics &amp; Dashboard</p></div>
+<p class="small" style="margin-top:24px">Start full stack: <b>docker compose up --build -d</b> · Offline local rebuild: <b>python run_all.py</b></p>
+<div class="foot"><p>System overview · api/main.py · pipeline/etl_runner.py</p><p class="pg"></p></div>
+<aside>(5:30–6:15) The runtime stack runs four Docker Compose services: FastAPI Swagger on port 8000, MinIO object storage on ports 9000 and 9001, PostgreSQL 16 on port 5432, and the Streamlit dashboard on port 8501. Every raw upload gets a version ID and manifest in MinIO; triggering the ETL runs profiling, integration, cleaning and Pandera gates, loads both PostgreSQL and DuckDB, and logs full lineage in etl_run. Everything starts with one docker compose command, or runs locally offline with python run_all.py.</aside>
+</section>

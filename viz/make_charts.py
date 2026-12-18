@@ -4,9 +4,10 @@ Pair C — figures and tables for the report and slides.
 Runs every section, checks the numbers on the way (the run stops if a check
 fails), then writes the index viz/README.md.
 
-  Sections 2-3  viz/fig_data_quality.py   data before / after cleaning
-  Section 4     viz/fig_olap.py           star schema + OLAP queries (DuckDB)
-  Section 5     viz/fig_results.py        main results table, rates, forest plot
+  Section 3     viz/fig_architecture.py   end-to-end system architecture diagram
+  Sections 3-4  viz/fig_data_quality.py   data before / after cleaning
+  Section 5     viz/fig_olap.py           star schema + OLAP queries (DuckDB)
+  Section 6-7   viz/fig_results.py        main results table, rates, forest plot
 
 Reads : data/raw/, data/cleaned/encounters_clean.parquet, data/curated/encounters.parquet,
         data/warehouse.duckdb, docs/quality/*.csv, results/main_table.csv
@@ -21,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pandas as pd  # noqa: E402
 
+import fig_architecture  # noqa: E402
 import fig_data_quality  # noqa: E402
 import fig_olap  # noqa: E402
 import fig_results  # noqa: E402
@@ -73,6 +75,7 @@ def index_markdown() -> str:
 def main() -> None:
     for old in TABLES_DIR.glob("*"):          # remove outputs of earlier runs (e.g. renamed files)
         old.unlink()
+    fig_architecture.run()
     fig_data_quality.run()
     fig_olap.run()
     fig_results.run()

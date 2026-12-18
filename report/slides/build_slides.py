@@ -1,5 +1,5 @@
 """
-Build the presentation (26 slides, about 20 minutes), in Vietnamese (default) or English.
+Build the presentation (28 slides, about 20 minutes), in Vietnamese (default) or English.
 
 Source  : vi  report/slides/project/      copy of https://claude.ai/artifact/TWkvRJZ3YUT9fKfvJCtMBE
           en  report/slides_en/project/   copy of https://claude.ai/artifact/MWAix8LNXHwdgMnbQ5r1NQ
@@ -29,6 +29,7 @@ LANGS = {
         "pdf": ROOT / "report" / "Slides_TaiNhapVien_DaiThaoDuong.pdf",
         "notes": "ghi_chu_thuyet_trinh.md", "notes_title": "Ghi chú thuyết trình",
         "blobs": {
+            "fig00_system_overview_vi": "fig00_system_overview.png",
             "10dd0831e38cec11e75dab197e3ce91d": "fig01_missing_raw.png",
             "c54c725db3476bd99749083e648237f9": "fig02_encounters_per_patient.png",
             "e76f8bebf66f594966f6a4fffe51cb9f": "fig03_sample_flow.png",
@@ -48,6 +49,7 @@ LANGS = {
         "pdf": ROOT / "report" / "Slides_Readmission_Diabetes_EN.pdf",
         "notes": "speaker_notes.md", "notes_title": "Speaker notes",
         "blobs": {
+            "fig00_system_overview_en": "fig00_system_overview.png",
             "6ad6a381f9e9f70f70f0815af4c418f1": "fig01_missing_raw.png",
             "962cf562c9737cf7cc7887497d847768": "fig02_encounters_per_patient.png",
             "74fbe6fc0c6e9cb8c14a204f824f797b": "fig03_sample_flow.png",

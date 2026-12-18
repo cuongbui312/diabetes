@@ -28,7 +28,7 @@
 
 \textbf{Câu hỏi.} Ở bệnh nhân đái tháo đường nhập viện, số lần nhập viện nội trú trong 12 tháng trước có liên quan đến việc tái nhập viện trong vòng 30 ngày sau xuất viện hay không, sau khi hiệu chỉnh theo tuổi?
 
-\textbf{Dữ liệu và quy trình.} Từ 101.766 lượt nhập viện thô, nhóm xây dựng một quy trình quản lý dữ liệu tái lập được gồm: thu thập (kiểm tra checksum), tích hợp (giải mã mã hành chính, nhóm mã ICD-9, nhóm thuốc), làm sạch (6 quy tắc có ghi log), đảm bảo chất lượng (4 chiều chất lượng và các quy tắc pandera bắt buộc) và lưu trữ trong kho dữ liệu DuckDB dạng lược đồ hình sao. Mẫu phân tích còn \textbf{99.340 lượt nhập viện của 69.987 bệnh nhân}.
+\textbf{Dữ liệu và quy trình.} Từ 101.766 lượt nhập viện thô, nhóm xây dựng một hệ thống quản lý dữ liệu tái lập được gồm: lưu trữ hồ dữ liệu có phiên bản (MinIO), dịch vụ ETL hướng sự kiện (FastAPI Swagger), thu thập (kiểm tra checksum), tích hợp (giải mã mã hành chính, nhóm mã ICD-9, nhóm thuốc), làm sạch (6 quy tắc có ghi log), đảm bảo chất lượng (4 chiều chất lượng và các quy tắc pandera bắt buộc) và kho dữ liệu kép dạng lược đồ hình sao (PostgreSQL và DuckDB) đóng gói bằng Docker Compose. Mẫu phân tích còn \textbf{99.340 lượt nhập viện của 69.987 bệnh nhân}.
 
 \textbf{Kết quả chính.} Tỷ lệ tái nhập viện sớm (trong 30 ngày) chung là \textbf{11,39\%}. Tỷ lệ này tăng dần theo số lần nhập viện năm trước: \textbf{8,59\%} (0 lần), \textbf{13,25\%} (1 lần), \textbf{17,93\%} (2 lần) và \textbf{26,40\%} (≥3 lần). Sau khi hiệu chỉnh theo tuổi, nhóm ≥3 lần có odds tái nhập viện sớm gấp \textbf{3,83 lần} nhóm 0 lần (KTC 95\%: 3,56–4,12). OR thô và OR hiệu chỉnh gần như trùng nhau, nghĩa là tuổi không giải thích được mối liên quan này.
 
@@ -82,10 +82,48 @@ Mô hình & Hồi quy logistic (statsmodels); KTC 95\% dùng sai số chuẩn cl
 \begin{itemize}
   \item \textbf{Nguồn:} dữ liệu trích từ kho hồ sơ bệnh án điện tử Health Facts (Cerner), công khai trên UCI Machine Learning Repository. Gồm hai tệp: \code{diabetic_data.csv} (101.766 dòng × 50 cột) và \code{IDS_mapping.csv} (bảng giải mã mã nhập viện, nguồn nhập viện, hướng xuất viện).
   \item \textbf{Sẵn có:} cả biến phơi nhiễm (\code{number_inpatient}), kết cục (\code{readmitted}) và tuổi đều có ở mọi dòng, không thiếu giá trị nào.
-  \item \textbf{Chất lượng:} một số biến thiếu nhiều (cân nặng 96,9\%, chuyên khoa 49,1\%, người chi trả 39,6\%). Các biến dùng trong câu hỏi chính thì đầy đủ (mục~3).
+  \item \textbf{Chất lượng:} một số biến thiếu nhiều (cân nặng 96,9\%, chuyên khoa 49,1\%, người chi trả 39,6\%). Các biến dùng trong câu hỏi chính thì đầy đủ (mục~4).
   \item \textbf{Độ bao phủ:} 130 bệnh viện Hoa Kỳ, 1999–2008, chỉ gồm lượt nhập viện của người bệnh đái tháo đường, nằm viện 1–14 ngày và có làm xét nghiệm. Dữ liệu \textbf{không có mã bệnh viện hay vị trí địa lý}, nên không so sánh được giữa các bệnh viện và không vẽ được bản đồ. Dữ liệu đã cũ (trước 2009), nên khi áp dụng vào thực tế hiện nay cần thận trọng.
-  \item \textbf{Dữ liệu tương quan:} một bệnh nhân có thể có nhiều lượt nhập viện (Hình~2), nên các quan sát không độc lập. Điều này được xử lý bằng sai số chuẩn cluster-robust (mục~5).
+  \item \textbf{Dữ liệu tương quan:} một bệnh nhân có thể có nhiều lượt nhập viện (Hình~2), nên các quan sát không độc lập. Điều này được xử lý bằng sai số chuẩn cluster-robust (mục~6).
 \end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Tổng quan hệ thống}
+
+Để toàn bộ luồng xử lý dữ liệu lâm sàng có thể kiểm vết, quản lý phiên bản và tái lập từ tệp CSV thô tới biểu đồ và dashboard tương tác, hệ thống được thiết kế theo kiến trúc 4 tầng và đóng gói bằng Docker Compose (\code{docker-compose.yml}). Hình~S1 minh họa kiến trúc tổng thể từ nguồn dữ liệu, tầng tiếp nhận và hồ dữ liệu có phiên bản, bộ máy ETL và kho dữ liệu kép, đến tầng phân tích thống kê và phục vụ người dùng.
+
+\reportfigure{fig00_system_overview.png}{S1}{Kiến trúc tổng thể hệ thống kết nối nguồn CSV lâm sàng, dịch vụ FastAPI Swagger, hồ dữ liệu MinIO có phiên bản, pipeline ETL/Pandera, kho dữ liệu kép dạng hình sao (PostgreSQL và DuckDB), mô hình thống kê và dashboard Streamlit. Người dùng: giảng viên, nhóm kỹ thuật dữ liệu, các bên liên quan tại bệnh viện. Câu hỏi: dữ liệu lâm sàng đi qua các tầng lưu trữ, kiểm định, kho dữ liệu và phân tích như thế nào? Quyết định: đánh giá ranh giới dịch vụ, khả năng truy vết (lineage) và tính tái lập của toàn bộ hệ thống.}
+
+\clearpage
+\subsection{Các thành phần và dịch vụ chính}
+
+Hệ thống vận hành gồm bốn dịch vụ container hóa cùng bộ script phân tích thống kê và vẽ hình dùng chung môi trường Python~3.11 (\code{Dockerfile}).
+
+\begin{center}\small\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}P{0.16\linewidth}P{0.19\linewidth}P{0.17\linewidth}L@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Cổng / Đường dẫn} & \textbf{Công nghệ} & \textbf{Vai trò trong hệ thống}\\
+\midrule
+\textbf{Dịch vụ ETL API (\code{api})} & \code{:8000/docs} & FastAPI, Swagger UI, Pydantic & Kiểm tra lược đồ CSV khi tải lên, liệt kê các phiên bản dữ liệu, kích hoạt ETL (thủ công hoặc qua webhook MinIO) và cung cấp API kiểm toán, tổng hợp kho SQL\\
+\textbf{Hồ dữ liệu (\code{minio})} & \code{:9000}, \code{:9001} & MinIO (tương thích S3) & Lưu trữ bất biến có phiên bản trong bucket \code{diabetes-datalake} theo các vùng \code{raw/}, \code{cleaned/}, \code{curated/} kèm manifest JSON và sự kiện \code{ObjectCreated}\\
+\textbf{Bộ máy ETL} & \code{pipeline/} & Python~3.11, pandas, PyArrow, Pandera & Thực thi bước 01–06 qua \code{etl_runner.py}: khảo sát, tích hợp bảng tra cứu, làm sạch R1–R6, cổng kiểm tra Pandera và tạo đặc trưng phân tích\\
+\textbf{Kho SQL (\code{postgres})} & \code{:5432} & PostgreSQL~16 (\code{diabetes_dw}) & Lưu trữ lược đồ hình sao (\code{fact_encounter}, 6 \code{dim_*}, 2 \code{bridge_*}) bằng nạp hàng loạt \code{COPY} và ghi lịch sử chạy vào bảng \code{etl_run}\\
+\textbf{Kho OLAP} & \code{data/}\newline\code{warehouse.duckdb} & DuckDB & Bản sao đồng bộ của lược đồ hình sao có kiểm soát khóa chính/khóa ngoại, gắn chỉ đọc phục vụ OLAP và triển khai cloud\\
+\textbf{Phân tích \& UI (\code{dashboard})} & \code{:8501} & statsmodels, matplotlib, Streamlit & Ước lượng OR thô và hiệu chỉnh (\code{analysis/main_table.py}), xuất hình 300~dpi (\code{viz/}) và phục vụ dashboard 4 tab cục bộ cũng như trên Streamlit Community Cloud\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Luồng ETL hướng sự kiện và khả năng tái lập}
+
+Một lệnh duy nhất (\code{docker compose up --build -d}) khởi chạy cả bốn dịch vụ kèm kiểm tra sức khỏe cho MinIO và PostgreSQL. Dữ liệu đi qua bốn giai đoạn có kiểm vết đầy đủ:
+
+\begin{enumerate}[nosep,topsep=0.2ex]
+  \item \textbf{Tải nguồn và quản lý phiên bản:} người vận hành gửi \code{diabetic_data.csv} (và tùy chọn \code{IDS_mapping.csv}) tới \code{POST /api/v1/sources/upload}. API kiểm tra đủ 24 cột lâm sàng bắt buộc rồi lưu một phiên bản bất biến kèm manifest siêu dữ liệu vào vùng \code{raw/} của MinIO; mọi phiên bản đều tra cứu được qua \code{GET /api/v1/sources/versions}.
+  \item \textbf{Kích hoạt ETL hướng sự kiện:} gọi thủ công (\code{POST /api/v1/etl/trigger}) hoặc webhook từ MinIO (\code{POST /api/v1/etl/webhook/minio}) kích hoạt \code{ETLOrchestrator} (\code{pipeline/etl_runner.py}) tải đúng \code{version_id}, chạy các bước 01–04 và 06, rồi đồng bộ các tệp Parquet \code{cleaned/} và \code{curated/} ngược lại MinIO kèm thông tin truy vết.
+  \item \textbf{Nạp kho hình sao kép và ghi kiểm toán:} dữ liệu đạt chuẩn (99.340 lượt) được nạp hàng loạt vào PostgreSQL (\code{pipeline/load_postgres.py}) và đồng bộ sang \code{data/warehouse.duckdb}. Mỗi lần chạy ghi trạng thái, mã phiên bản MinIO, số dòng và lỗi vào bảng \code{etl_run}, kiểm tra qua \code{/api/v1/etl/runs} và \code{/api/v1/warehouse/summary}.
+  \item \textbf{Phân tích thống kê và phục vụ người dùng:} script thống kê (\code{analysis/main_table.py}) đọc \code{data/curated/encounters.parquet} để tạo \code{results/main_table.csv}; dashboard Streamlit mở \code{data/warehouse.duckdb} ở chế độ chỉ đọc cùng \code{results/main_table.csv} nên không chạy lại mô hình khi xem. Khi chạy cục bộ không cần Docker, lệnh \code{python run_all.py} tái lập toàn bộ pipeline, bảng kết quả và hệ thống biểu đồ.
+\end{enumerate}
 
 % ---------------------------------------------------------------------------
 \section{Quy trình quản lý dữ liệu}

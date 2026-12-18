@@ -1,0 +1,14 @@
+<section id="system-flow" lang="vi">
+<p class="eyebrow">Tổng quan hệ thống</p>
+<h2>Bốn dịch vụ Docker và luồng ETL hướng sự kiện</h2>
+<div class="cards" style="margin-bottom:36px">
+<div class="card accent rise" style="--i:0"><p class="role">api · :8000/docs</p><h3>FastAPI Swagger</h3><p>Kiểm tra lược đồ CSV khi tải lên, liệt kê phiên bản, kích hoạt ETL (API / webhook) và tra cứu lịch sử chạy</p></div>
+<div class="card accent rise" style="--i:1"><p class="role">minio · :9000 / :9001</p><h3>Hồ dữ liệu MinIO</h3><p>Bucket có phiên bản (diabetes-datalake) với ba vùng raw/, cleaned/, curated/ dạng Parquet kèm manifest</p></div>
+<div class="card accent rise" style="--i:2"><p class="role">postgres · :5432</p><h3>PostgreSQL 16</h3><p>Nạp hàng loạt (COPY) fact_encounter, 6 bảng chiều, 2 bảng cầu nối và lưu kiểm toán etl_run</p></div>
+<div class="card accent rise" style="--i:3"><p class="role">dashboard · :8501</p><h3>DuckDB &amp; Streamlit</h3><p>Đồng bộ warehouse.duckdb gắn chỉ đọc để chạy OLAP trực tiếp trên 4 tab dashboard cho người dùng</p></div>
+</div>
+<div class="callout"><p><b>Luồng hướng sự kiện:</b> POST /sources/upload → Lưu phiên bản MinIO (raw/) → Trigger / Webhook → ETL + Pandera → Nạp PostgreSQL + Đồng bộ DuckDB → Thống kê &amp; Dashboard</p></div>
+<p class="small" style="margin-top:24px">Khởi chạy toàn bộ stack: <b>docker compose up --build -d</b> · Chạy cục bộ offline: <b>python run_all.py</b></p>
+<div class="foot"><p>Tổng quan hệ thống · api/main.py · pipeline/etl_runner.py</p><p class="pg"></p></div>
+<aside>(5:30–6:15) Hệ thống vận hành gồm bốn dịch vụ Docker Compose: FastAPI Swagger ở cổng 8000, hồ dữ liệu MinIO ở cổng 9000 và 9001, PostgreSQL 16 ở cổng 5432 và dashboard Streamlit ở cổng 8501. Mỗi lần tải nguồn lên đều sinh mã phiên bản và manifest trên MinIO; kích hoạt ETL sẽ chạy khảo sát, tích hợp, làm sạch và kiểm định Pandera, nạp đồng thời PostgreSQL lẫn DuckDB và ghi đầy đủ nhật ký vào bảng etl_run. Toàn bộ khởi chạy bằng một lệnh docker compose, hoặc chạy cục bộ bằng python run_all.py.</aside>
+</section>

@@ -1,0 +1,10 @@
+<section id="system-overview" lang="en">
+<p class="eyebrow">System overview</p>
+<h2>System architecture: from raw CSV to analytics</h2>
+<div style="background:#FFFFFF;border:2px solid var(--line);border-radius:12px;padding:14px">
+<img src="/_blob/fig00_system_overview_en" alt="End-to-end system architecture: UCI source and reference lookups feed FastAPI Swagger and versioned MinIO object storage, triggering the Python and Pandera ETL pipeline that loads dual star-schema warehouses in PostgreSQL 16 and DuckDB, serving statistical analysis and the four-tab Streamlit dashboard inside Docker Compose" style="width:1632px;height:565px;object-fit:contain;display:block">
+</div>
+<p class="small" style="margin-top:16px">Four-layer Docker Compose stack: Sources → FastAPI &amp; MinIO → ETL &amp; PostgreSQL/DuckDB → Stats &amp; Streamlit.</p>
+<div class="foot"><p>System overview · docker-compose.yml · api/ · pipeline/ · dashboard/</p><p class="pg"></p></div>
+<aside>(4:45–5:30) Before walking through each data-engineering step, here is the overall system architecture. The platform has four layers packaged with Docker Compose. Raw CSVs from UCI enter through the FastAPI Swagger service, which validates the schema and stores immutable versions in MinIO across raw, cleaned and curated zones. A manual trigger or MinIO webhook invokes the Python ETL and Pandera quality pipeline, loading the validated star schema into PostgreSQL with full run lineage while syncing DuckDB for low-latency OLAP queries. Downstream, statsmodels computes the main results table and Streamlit serves four user-focused tabs read-only.</aside>
+</section>

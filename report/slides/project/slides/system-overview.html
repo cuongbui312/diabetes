@@ -1,0 +1,10 @@
+<section id="system-overview" lang="vi">
+<p class="eyebrow">Tổng quan hệ thống</p>
+<h2>Kiến trúc tổng thể: từ CSV thô đến phân tích tương tác</h2>
+<div style="background:#FFFFFF;border:2px solid var(--line);border-radius:12px;padding:14px">
+<img src="/_blob/fig00_system_overview_vi" alt="Kiến trúc tổng thể hệ thống: nguồn UCI và bảng tra cứu đi qua FastAPI Swagger và hồ dữ liệu MinIO có phiên bản, kích hoạt pipeline ETL Python và Pandera nạp vào kho lược đồ hình sao kép trên PostgreSQL 16 và DuckDB, phục vụ mô hình thống kê và dashboard Streamlit 4 tab trong Docker Compose" style="width:1632px;height:565px;object-fit:contain;display:block">
+</div>
+<p class="small" style="margin-top:16px">Kiến trúc 4 tầng trên Docker Compose: Nguồn → FastAPI &amp; MinIO → ETL &amp; PostgreSQL/DuckDB → Thống kê &amp; Streamlit.</p>
+<div class="foot"><p>Tổng quan hệ thống · docker-compose.yml · api/ · pipeline/ · dashboard/</p><p class="pg"></p></div>
+<aside>(4:45–5:30) Trước khi đi vào chi tiết từng bước xử lý dữ liệu, đây là kiến trúc tổng thể của hệ thống. Nền tảng gồm 4 tầng đóng gói bằng Docker Compose. Tệp CSV từ UCI đi qua dịch vụ FastAPI Swagger để kiểm tra lược đồ và lưu bất biến theo phiên bản trên MinIO theo ba vùng raw, cleaned, curated. Lệnh kích hoạt hoặc webhook từ MinIO gọi bộ máy ETL Python kèm cổng kiểm định Pandera, nạp lược đồ hình sao vào PostgreSQL cùng nhật ký truy vết, đồng thời đồng bộ DuckDB cho truy vấn OLAP. Ở tầng cuối, statsmodels tính bảng kết quả chính và Streamlit phục vụ 4 tab chỉ đọc.</aside>
+</section>

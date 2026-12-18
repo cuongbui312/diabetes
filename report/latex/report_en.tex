@@ -34,7 +34,7 @@
   \item integration: decoding administrative codes, grouping ICD-9 codes and drug classes;
   \item cleaning: 6 logged rules;
   \item quality assurance: 4 quality dimensions and mandatory pandera rules;
-  \item storage: a DuckDB star-schema warehouse.
+  \item storage: versioned object storage (MinIO) feeding dual star-schema warehouses (PostgreSQL and DuckDB), orchestrated with FastAPI and Docker Compose.
 \end{itemize}
 
 The analysis sample has \textbf{99,340 encounters of 69,987 patients}.
@@ -96,10 +96,48 @@ Model & Logistic regression (statsmodels); 95\% CI from cluster-robust standard 
 \begin{itemize}
   \item \textbf{Source:} extracted from the Health Facts (Cerner) electronic health record warehouse and published on the UCI Machine Learning Repository. Two files: \code{diabetic_data.csv} (101,766 rows × 50 columns) and \code{IDS_mapping.csv}, the lookup table for admission type, admission source and discharge disposition codes.
   \item \textbf{Availability:} the exposure (\code{number_inpatient}), the outcome (\code{readmitted}) and age are present in every row, with no missing values.
-  \item \textbf{Quality:} some variables are largely missing (weight 96.9\%, medical specialty 49.1\%, payer 39.6\%). The variables of the main question are complete (section~3).
+  \item \textbf{Quality:} some variables are largely missing (weight 96.9\%, medical specialty 49.1\%, payer 39.6\%). The variables of the main question are complete (section~4).
   \item \textbf{Coverage:} 130 US hospitals, 1999–2008. Only encounters of patients with diabetes, with a stay of 1–14 days and laboratory tests. The data have \textbf{no hospital identifier or location}, so hospitals cannot be compared and no map can be drawn. The data are old (before 2009), so apply the results to current practice with care.
-  \item \textbf{Correlated data:} one patient can have several encounters (Figure~2), so observations are not independent. This is handled with cluster-robust standard errors (section~5).
+  \item \textbf{Correlated data:} one patient can have several encounters (Figure~2), so observations are not independent. This is handled with cluster-robust standard errors (section~6).
 \end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{System overview}
+
+To ensure that the clinical workflow is auditable, versioned and reproducible from raw CSV files to interactive visualisations, the project is structured as a four-layer data platform packaged with Docker Compose (\code{docker-compose.yml}). Figure~S1 illustrates the end-to-end system architecture across sources, ingestion and object storage, ETL and dual warehousing, and downstream analytics.
+
+\reportfigure{fig00_system_overview.png}{S1}{End-to-end system architecture connecting raw clinical CSVs, FastAPI ingestion, versioned MinIO object storage, the Python/Pandera ETL pipeline, dual star-schema warehouses (PostgreSQL and DuckDB), statistical modelling and the Streamlit dashboard. User: lecturer, data engineering team, hospital stakeholders. Question: how do raw clinical files move through storage, validation, warehousing and analytics? Decision: verify service boundaries, data lineage and reproducibility of the complete platform.}
+
+\clearpage
+\subsection{Core services and components}
+
+The runtime stack consists of four containerised services plus batch analysis and figure-generation scripts sharing the same Python~3.11 image (\code{Dockerfile}).
+
+\begin{center}\small\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}P{0.15\linewidth}P{0.18\linewidth}P{0.16\linewidth}L@{}}
+\toprule
+\textbf{Component} & \textbf{Port / Path} & \textbf{Technology} & \textbf{Role in the system}\\
+\midrule
+\textbf{ETL API (\code{api})} & \code{:8000/docs} & FastAPI, Swagger UI, Pydantic & Validates uploaded source CSVs, lists stored versions, triggers ETL runs (manually or via MinIO webhook), and exposes run audit and warehouse summary endpoints\\
+\textbf{Data Lake (\code{minio})} & \code{:9000}, \code{:9001} & MinIO (S3-compatible) & Stores immutable versioned objects in \code{diabetes-datalake} across \code{raw/}, \code{cleaned/} and \code{curated/} zones with JSON manifests and \code{ObjectCreated} webhooks\\
+\textbf{ETL Engine} & \code{pipeline/} & Python~3.11, pandas, PyArrow, Pandera & Runs steps 01–06 via \code{etl_runner.py} (profiling, integration with lookup tables, cleaning rules R1–R6, Pandera quality gates, feature engineering)\\
+\textbf{SQL Warehouse (\code{postgres})} & \code{:5432} & PostgreSQL~16 (\code{diabetes_dw}) & Persists the relational star schema (\code{fact_encounter}, 6 \code{dim_*}, 2 \code{bridge_*}) via bulk \code{COPY} and records full execution lineage in \code{etl_run}\\
+\textbf{OLAP Store} & \code{data/}\newline\code{warehouse.duckdb} & DuckDB & Synchronised copy of the star schema with enforced primary/foreign keys, mounted read-only for OLAP queries and cloud deployment\\
+\textbf{Analytics \& UI (\code{dashboard})} & \code{:8501} & statsmodels, matplotlib, Streamlit & Computes crude/adjusted ORs (\code{analysis/main_table.py}), builds 300-dpi figures (\code{viz/}), and serves the four-tab dashboard locally and on Streamlit Cloud\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Event-driven ETL workflow and reproducibility}
+
+A single command (\code{docker compose up --build -d}) launches all four services with health checks on MinIO and PostgreSQL. Data then flow through four auditable stages:
+
+\begin{enumerate}[nosep,topsep=0.2ex]
+  \item \textbf{Source upload and versioning:} an operator submits \code{diabetic_data.csv} (and optionally \code{IDS_mapping.csv}) to \code{POST /api/v1/sources/upload}. The API verifies all 24 required clinical columns and writes a new immutable object version plus metadata manifest into MinIO (\code{raw/}). Versions can be inspected at any time via \code{GET /api/v1/sources/versions}.
+  \item \textbf{Event-driven ETL trigger:} either a manual call (\code{POST /api/v1/etl/trigger}) or a MinIO bucket notification (\code{POST /api/v1/etl/webhook/minio}) invokes \code{ETLOrchestrator} (\code{pipeline/etl_runner.py}). It downloads the requested \code{version_id}, executes steps 01–04 and 06, and syncs the resulting \code{cleaned/} and \code{curated/} Parquet files back to MinIO with version lineage.
+  \item \textbf{Dual star-schema loading and audit:} validated data (99,340 encounters) are bulk-loaded into PostgreSQL (\code{pipeline/load_postgres.py}) and synchronised into \code{data/warehouse.duckdb}. Every run logs status, MinIO version IDs, row counts and errors in PostgreSQL's \code{etl_run} table, queryable via \code{/api/v1/etl/runs} and \code{/api/v1/warehouse/summary}.
+  \item \textbf{Downstream analytics and delivery:} \code{analysis/main_table.py} reads \code{data/curated/encounters.parquet} to write \code{results/main_table.csv}; Streamlit reads \code{data/warehouse.duckdb} (read-only) and \code{results/main_table.csv} without refitting models. For offline batch runs without Docker, \code{python run_all.py} rebuilds the pipeline, results and figures in one command.
+\end{enumerate}
 
 % ---------------------------------------------------------------------------
 \section{Data management process}
