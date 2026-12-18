@@ -116,8 +116,6 @@ Adjusted OR: adjusted for age (10-year bands). 95% CI: cluster-robust standard e
 - Report in LaTeX, Vietnamese and English: [report/latex/](report/latex/) (`report_vi.tex`, `report_en.tex`,
   shared `preamble.tex`). Built with XeLaTeX, e.g. `tectonic report/latex/report_vi.tex` ->
   [report/latex/report_vi.pdf](report/latex/report_vi.pdf), [report/latex/report_en.pdf](report/latex/report_en.pdf).
-  Markdown drafts: [report/report_vi.md](report/report_vi.md), [report/report_en.md](report/report_en.md)
-  (`python report/build_pdf.py [vi|en|all]` still renders them to PDF).
 - Slides (25 slides / 20 minutes), Vietnamese and English: source in [report/slides/](report/slides/) and
   [report/slides_en/](report/slides_en/). PDFs built with `python report/slides/build_slides.py [vi|en|all]` ->
   `report/Slides_TaiNhapVien_DaiThaoDuong.pdf`, `report/Slides_Readmission_Diabetes_EN.pdf`; speaker notes in
