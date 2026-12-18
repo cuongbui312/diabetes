@@ -1,5 +1,5 @@
 """
-Build the presentation (25 slides, about 20 minutes), in Vietnamese (default) or English.
+Build the presentation (26 slides, about 20 minutes), in Vietnamese (default) or English.
 
 Source  : vi  report/slides/project/      copy of https://claude.ai/artifact/TWkvRJZ3YUT9fKfvJCtMBE
           en  report/slides_en/project/   copy of https://claude.ai/artifact/MWAix8LNXHwdgMnbQ5r1NQ
