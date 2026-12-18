@@ -1,0 +1,16 @@
+<section id="data-charts" lang="en">
+<p class="eyebrow">Data</p>
+<h2>Raw data: missing values and repeated patients</h2>
+<div style="display:flex;gap:40px;align-items:flex-start">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="fig" style="background:#FFFFFF;border:2px solid #D3DCE3;border-radius:12px;padding:12px"><img src="/_blob/6ad6a381f9e9f70f70f0815af4c418f1" alt="Bar chart: share of missing values (weight 96.9%, specialty 49.1%, payer 39.6%), administrative unknown codes (admission type 10.2%, source 6.9%, discharge 4.6%) and tests not done (glucose 94.7%, HbA1c 83.3%) across 101,766 encounters" style="width:665px;height:510px;object-fit:contain"></div>
+<p style="font-size:26px;width:693px"><b>Three kinds of “missing”:</b> truly missing, “unknown” codes, tests not done → drop weight, add a “Missing” level, keep “Not measured”.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="fig" style="background:#FFFFFF;border:2px solid #D3DCE3;border-radius:12px;padding:12px"><img src="/_blob/962cf562c9737cf7cc7887497d847768" alt="Bar chart: encounters per patient; 54,745 patients have 1 encounter, 10,434 have 2, 3,328 have 3 and 3,011 have 4 or more" style="width:794px;height:510px;object-fit:contain"></div>
+<p style="font-size:26px;width:822px"><b>16,773 patients have ≥2 encounters</b>, 46.2% of all encounters → 95% CIs use cluster-robust standard errors by patient.</p>
+</div>
+</div>
+<div class="foot"><p>Figures 1–2 · raw data: 101,766 encounters, 71,518 patients</p><p class="pg"></p></div>
+<aside>(3:15–4:00) Two charts that assess the raw data. On the left, three different kinds of missing values: truly missing, such as weight at 96.9% and specialty at 49.1%; administrative “unknown” codes, such as admission type at 10.2%; and tests that were not done, such as HbA1c at 83.3%. The third kind is not missing data but information, so it is kept as a category of its own. On the right, 16,773 patients have two or more encounters, and these encounters are 46.2% of all encounters, so the data are correlated; that is why the confidence intervals use cluster-robust standard errors by patient.</aside>
+</section>

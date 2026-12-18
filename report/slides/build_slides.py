@@ -1,5 +1,5 @@
 """
-Build the presentation (15 slides, about 15 minutes), in Vietnamese (default) or English.
+Build the presentation (25 slides, about 20 minutes), in Vietnamese (default) or English.
 
 Source  : vi  report/slides/project/      copy of https://claude.ai/artifact/TWkvRJZ3YUT9fKfvJCtMBE
           en  report/slides_en/project/   copy of https://claude.ai/artifact/MWAix8LNXHwdgMnbQ5r1NQ
@@ -29,12 +29,18 @@ LANGS = {
         "pdf": ROOT / "report" / "Slides_TaiNhapVien_DaiThaoDuong.pdf",
         "notes": "ghi_chu_thuyet_trinh.md", "notes_title": "Ghi chú thuyết trình",
         "blobs": {
+            "10dd0831e38cec11e75dab197e3ce91d": "fig01_missing_raw.png",
+            "c54c725db3476bd99749083e648237f9": "fig02_encounters_per_patient.png",
             "e76f8bebf66f594966f6a4fffe51cb9f": "fig03_sample_flow.png",
             "fa814556656f50ca090fa249b61ad1fe": "fig05_star_schema.png",
             "949474323d7b56fe1243fbb9015ba358": "fig06_olap_rollup.png",
             "79a040dd755d9e86343b1ccae41531e8": "fig07_olap_drilldown.png",
             "00f49dd0ddd4dbe5f194bbece588f38f": "fig08_rate_and_events.png",
             "56708f916f0a0ea48387085a13b86d23": "fig09_forest_plot.png",
+            "2ea4c7852f7a4a07053eedb54895af99": "fig04_missing_before_after.png",
+            "1ed1648b23679933aa1f31a485f3636c": "figA1_olap_slice.png",
+            "03f71da7970d1e36adf651cb9a3c189f": "figA2_olap_dice.png",
+            "1f3407f801dfbefecac4ce33369a3407": "figA3_olap_drug_class.png",
         },
     },
     "en": {
@@ -42,12 +48,18 @@ LANGS = {
         "pdf": ROOT / "report" / "Slides_Readmission_Diabetes_EN.pdf",
         "notes": "speaker_notes.md", "notes_title": "Speaker notes",
         "blobs": {
+            "6ad6a381f9e9f70f70f0815af4c418f1": "fig01_missing_raw.png",
+            "962cf562c9737cf7cc7887497d847768": "fig02_encounters_per_patient.png",
             "74fbe6fc0c6e9cb8c14a204f824f797b": "fig03_sample_flow.png",
             "38d886038b39330eaee448020db29abd": "fig05_star_schema.png",
             "91eb8e63f96d5383f6dfae9a8bb4d5a2": "fig06_olap_rollup.png",
             "d35138ea4e535055d3d1e28c359b721e": "fig07_olap_drilldown.png",
             "0d42af8c4494505b6d359f43aa0f666c": "fig08_rate_and_events.png",
             "100c671a9c3a247af0d7102e32c1f394": "fig09_forest_plot.png",
+            "f45e1b477471fa55361578018fe6b878": "fig04_missing_before_after.png",
+            "ce7bff95a01ea90baaf3d0b6e77aa45c": "figA1_olap_slice.png",
+            "05da80cde96bc6a51b932b31275ff964": "figA2_olap_dice.png",
+            "e7ea15d18e4bd8c296bf8410e7298592": "figA3_olap_drug_class.png",
         },
     },
 }
@@ -56,12 +68,13 @@ CHROME_CANDIDATES = [
     "google-chrome", "chromium", "chromium-browser", "chrome",
 ]
 # Print setup: one slide per 1920x1080 page, no animation (show the final state)
+# Browser defaults reset BEFORE the deck's CSS, so the deck's own margins still apply
+RESET_CSS = "h1, h2, h3, p { margin: 0; }\n"
 PRINT_CSS = """
 @page { size: 1920px 1080px; margin: 0; }
 html, body { margin: 0; counter-reset: page; }
 section { width: 1920px; height: 1080px; position: relative; box-sizing: border-box;
           overflow: hidden; break-after: page; }
-h1, h2, h3, p { margin: 0; }
 * { animation: none !important; }
 """
 
@@ -103,7 +116,7 @@ def build(lang: str) -> None:
 
     html_file.write_text(
         f'<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><title>{deck["title"]}</title>'
-        f"{fonts}<style>{css}\n{PRINT_CSS}</style></head><body>{''.join(body)}</body></html>",
+        f"{fonts}<style>{RESET_CSS}{css}\n{PRINT_CSS}</style></head><body>{''.join(body)}</body></html>",
         encoding="utf-8")
     notes_file.write_text("\n".join(notes), encoding="utf-8")
 

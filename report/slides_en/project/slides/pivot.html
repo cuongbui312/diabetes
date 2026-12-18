@@ -1,0 +1,7 @@
+<section id="pivot" lang="en">
+<p class="eyebrow">OLAP queries · users: diabetes care lead, clinical pharmacist</p>
+<h2>Pivot through the bridge table: drug classes</h2>
+<div class="split"><div class="fig" style="background:#FFFFFF;border:2px solid #D3DCE3;border-radius:12px;padding:12px"><img src="/_blob/e7ea15d18e4bd8c296bf8410e7298592" alt="30-day readmission by diabetes drug class via the bridge table; highest meglitinide 12.8% and insulin 12.4%" style="width:1000px;height:479px;object-fit:contain"></div><div class="txt"><ul class="pts"><li>Highest: meglitinide 12.8%, insulin 12.4% (52,964 encounters)</li><li>Lowest: biguanide/metformin 9.8%, alpha-glucosidase inhibitor 9.4%</li><li>Each (encounter, class) pair counted once: total n 117,516 &gt; 76,717 encounters on a drug</li></ul><div class="callout"><p>Differences reflect how sick the patients on each drug are, not the effect of the drugs.</p></div></div></div>
+<div class="foot"><p>Figure A3 · bridge_encounter_medication → dim_medication</p><p class="pg"></p></div>
+<aside>(10:30–11:00) The pivot goes through the medication bridge table, so one encounter can be in several drug classes and each pair is counted once. Insulin and meglitinide have the highest rates, metformin lower. These differences reflect how sick the patients on each drug are, not the effect of the drugs.</aside>
+</section>

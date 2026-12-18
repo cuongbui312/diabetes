@@ -61,6 +61,9 @@ p { font-size: 30px; line-height: 1.4; margin: 0; }
 
 /* table */
 .tbl { width: 100%; font-size: 30px; color: var(--ink); }
+.tbl { border-collapse: collapse; }
+.tbl th { padding: 10px 14px; border-bottom: 3px solid var(--ink); vertical-align: bottom; }
+.tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
 
 /* pipeline steps */
 .steps { display: flex; gap: 20px; }

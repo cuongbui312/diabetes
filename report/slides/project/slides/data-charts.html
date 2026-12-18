@@ -1,0 +1,16 @@
+<section id="data-charts" lang="vi">
+<p class="eyebrow">Dữ liệu</p>
+<h2>Dữ liệu thô: giá trị thiếu và bệnh nhân lặp lại</h2>
+<div style="display:flex;gap:40px;align-items:flex-start">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="fig" style="background:#FFFFFF;border:2px solid #D3DCE3;border-radius:12px;padding:12px"><img src="/_blob/10dd0831e38cec11e75dab197e3ce91d" alt="Biểu đồ thanh: tỷ lệ thiếu giá trị (cân nặng 96,9%, chuyên khoa 49,1%, người chi trả 39,6%), mã hành chính không rõ (loại nhập viện 10,2%, nguồn 6,9%, hướng xuất viện 4,6%) và xét nghiệm không làm (đường huyết 94,7%, HbA1c 83,3%) trên 101.766 lượt" style="width:665px;height:510px;object-fit:contain"></div>
+<p style="font-size:26px;width:693px"><b>Ba loại “thiếu”:</b> thiếu thật, mã “không rõ”, xét nghiệm không làm → bỏ cột weight, thêm nhóm “Missing”, giữ “Not measured”.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="fig" style="background:#FFFFFF;border:2px solid #D3DCE3;border-radius:12px;padding:12px"><img src="/_blob/c54c725db3476bd99749083e648237f9" alt="Biểu đồ cột: số lượt nhập viện mỗi bệnh nhân; 54.745 bệnh nhân có 1 lượt, 10.434 có 2 lượt, 3.328 có 3 lượt, 3.011 có từ 4 lượt" style="width:794px;height:510px;object-fit:contain"></div>
+<p style="font-size:26px;width:822px"><b>16.773 bệnh nhân có ≥2 lượt</b>, chiếm 46,2% số lượt → KTC 95% dùng sai số chuẩn cluster-robust theo bệnh nhân.</p>
+</div>
+</div>
+<div class="foot"><p>Hình 1–2 · dữ liệu thô: 101.766 lượt, 71.518 bệnh nhân</p><p class="pg"></p></div>
+<aside>(3:15–4:00) Hai biểu đồ đánh giá dữ liệu thô. Bên trái: ba loại thiếu khác nhau. Thiếu thật như cân nặng 96,9%, chuyên khoa 49,1%; mã hành chính không rõ như loại nhập viện 10,2%; và xét nghiệm không làm như HbA1c 83,3%. Loại thứ ba không phải dữ liệu thiếu mà là thông tin, nên được giữ thành nhóm riêng. Bên phải: 16.773 bệnh nhân có từ 2 lượt trở lên, các lượt này chiếm 46,2% tổng số lượt, nên dữ liệu tương quan; vì vậy khoảng tin cậy dùng sai số chuẩn cluster-robust theo bệnh nhân.</aside>
+</section>
