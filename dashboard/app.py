@@ -6,7 +6,7 @@ Research question: among patients with diabetes admitted to hospital, is the num
 of inpatient admissions in the previous 12 months associated with readmission within
 30 days of discharge?
 
-Three tabs. Each states its user, the question it answers and the decision it supports.
+Four tabs. Each states its user, the question it answers and the decision it supports.
 
 Tab 1 "Main result"
     User     : diabetes care lead, discharge team / clinicians
@@ -23,17 +23,25 @@ Tab 2 "Explore by group"  (descriptive OLAP on the star schema, unadjusted)
                concentrated (roll-up / drill-down)?
     Decision : which units / discharge pathways to look at first
 
-Tab 3 "Data quality"
+Tab 3 "OLAP queries"  (the example queries of pipeline/sql/olap_examples.sql, run live)
+    User     : quality manager, diabetes care lead, clinical pharmacist (one per query)
+    Question : the question of each query: roll-up, drill-down, slice, dice, pivot via the bridge table
+    Decision : the decision of each query (shown above it), e.g. which discharge pathway to review first
+    Source   : SQL text and results straight from data/warehouse.duckdb (read-only)
+
+Tab 4 "Data quality"
     User     : quality manager, analysts reading the results
     Question : how good is the raw data before processing (missing values, 'unknown' codes, tests
                not done, repeated patients), how many encounters were removed and why, and how
                complete are the fields?
     Decision : whether the data are fit for this question; which fields to read with care
 
-Reads  : data/warehouse.duckdb (read-only), results/main_table.csv, docs/quality/*.csv,
+Reads  : data/warehouse.duckdb (read-only), results/main_table.csv, pipeline/sql/olap_examples.sql,
+         docs/quality/*.csv,
          viz/tables/fig01_*.csv and fig02_*.csv (raw-data assessment, viz/fig_data_quality.py)
 Run    : streamlit run dashboard/app.py
 """
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -52,6 +60,7 @@ from common import WAREHOUSE_PATH, wilson_ci  # noqa: E402
 
 MAIN_TABLE = ROOT / "results" / "main_table.csv"
 QUALITY_DIR = ROOT / "docs" / "quality"
+OLAP_SQL = PIPELINE_DIR / "sql" / "olap_examples.sql"   # example OLAP queries (also run by step 05)
 VIZ_TABLES = ROOT / "viz" / "tables"          # numbers behind the report figures (raw-data assessment)
 # Fallback if the warehouse is missing (data/ is normally committed to git)
 BUILD_STEPS = ["00_download.py", "02_integrate.py", "03_clean.py", "05_load_star.py"]
@@ -74,6 +83,27 @@ RAW_LABELS = {
     "admission_source_id": "admission_source_id (admission source)",
     "discharge_disposition_id": "discharge_disposition_id (discharge destination)", "gender": "gender (sex)",
     "max_glu_serum": "max_glu_serum (max serum glucose)", "A1Cresult": "A1Cresult (HbA1c)",
+}
+
+# OLAP query tab: operation (first word of the query name) -> (user, question, decision)
+OLAP_PURPOSE = {
+    "Roll-up": ("Hospital quality manager.",
+                "Which discharge destinations have the highest 30-day readmission rate?",
+                "Which discharge pathway to review first for care transitions."),
+    "Drill-down": ("Hospital quality manager; discharge team.",
+                   "Inside the discharge groups, which detailed destinations carry the most encounters, "
+                   "and at what rate?",
+                   "Which detailed destination (e.g. rehab facility) to target in the hand-over review."),
+    "Slice": ("Diabetes care lead; hospital quality manager.",
+              "Within one diagnosis group (primary circulatory), is readmission lower when HbA1c was measured?",
+              "Whether HbA1c testing in this group deserves a closer look (descriptive only)."),
+    "Dice": ("Diabetes care lead; hospital quality manager.",
+             "Among emergency admissions, how does readmission vary by age group and admission source?",
+             "Which age group and admission route to watch among emergency admissions."),
+    "Pivot": ("Diabetes care lead; clinical pharmacist.",
+              "How does 30-day readmission differ between encounters given each diabetes drug class?",
+              "Which drug-class groups of patients need closer follow-up (reflects case mix, "
+              "not the effect of the drug)."),
 }
 
 GROUP_ORDER = ["0", "1", "2", "≥3"]
@@ -357,7 +387,94 @@ def explore() -> None:
                "Groups differ in age and case mix; these rates are not adjusted.")
 
 # ===========================================================================
-# Tab 3 — data quality
+# Tab 3 — OLAP queries (pipeline/sql/olap_examples.sql, run live on the warehouse)
+# ===========================================================================
+@st.cache_data
+def olap_queries() -> list[dict]:
+    """Split olap_examples.sql into queries: name, purpose comment and SQL (same format as step 05)."""
+    out = []
+    for block in OLAP_SQL.read_text(encoding="utf-8").split("-- name:")[1:]:
+        name, rest = block.split("\n", 1)
+        note, sql = rest.split("\n", 1)
+        out.append({"name": name.strip(), "note": note.replace("-- purpose:", "").strip(),
+                    "sql": sql.strip().rstrip(";")})
+    return out
+
+
+def olap_tab() -> None:
+    queries = olap_queries()
+    st.caption("The example OLAP queries of the star schema (pipeline/sql/olap_examples.sql), run live on "
+               "data/warehouse.duckdb (read-only). Rates are descriptive and unadjusted.")
+    names = [q["name"] for q in queries]
+    chosen = st.radio("Query", names, key="olap_query")
+    q = queries[names.index(chosen)]
+    operation = q["name"].split()[0]
+    purpose(*OLAP_PURPOSE[operation])
+
+    st.markdown("**SQL**")
+    st.code(q["sql"] + ";", language="sql")
+    result = query(q["sql"])
+    st.markdown(f"**Result** ({len(result):,} rows)")
+    st.dataframe(result.rename(columns={"encounters": "Encounters", "readmit_30_pct": "30-day readmission (%)"}),
+                 hide_index=True, width="stretch")
+    st.markdown("**Chart**")
+    olap_chart(q["sql"], operation)
+    st.caption(f"{q['note']} Same query and result as docs/olap_examples.md (pipeline/05_load_star.py). "
+               "Small groups give unstable rates; read the number of encounters before acting.")
+
+
+RATE_SQL = r"ROUND\(100 \* AVG\(f\.readmit_30\), 1\) AS readmit_30_pct"
+
+
+def olap_chart(sql: str, operation: str) -> None:
+    """Chart of one OLAP query: rate bars with Wilson 95% CIs, or a heatmap for the two-dimension dice."""
+    # Same query with the count of early readmissions added, so the CI uses exact counts
+    # (the query itself returns only the rounded rate)
+    if not re.search(RATE_SQL, sql):
+        st.caption("No chart: this query does not return a readmission rate.")
+        return
+    df = query(re.sub(RATE_SQL, r"\g<0>, SUM(f.readmit_30) AS events", sql))
+    df = add_rate(df.rename(columns={"encounters": "n"}))
+    dims = [c for c in df.columns if c not in {"n", "events", "readmit_30_pct", "rate", "ci_low", "ci_high"}]
+    overall = query("SELECT AVG(readmit_30) AS r FROM fact_encounter")["r"].iloc[0]
+
+    if operation == "Dice" and len(dims) == 2:
+        rows, cols = dims
+        # levels such as "<40" first, so age groups read in age order
+        order = lambda values: sorted(pd.unique(values), key=lambda v: (not str(v).startswith("<"), str(v)))
+        rate = df.pivot(index=rows, columns=cols, values="rate").reindex(index=order(df[rows]),
+                                                                         columns=order(df[cols]))
+        n = df.pivot(index=rows, columns=cols, values="n").reindex_like(rate)
+        lo = df.pivot(index=rows, columns=cols, values="ci_low").reindex_like(rate)
+        hi = df.pivot(index=rows, columns=cols, values="ci_high").reindex_like(rate)
+        text = [[("" if pd.isna(r) else f"{100 * r:.1f}%<br>n = {int(k):,}") for r, k in zip(rr, kk)]
+                for rr, kk in zip(rate.values, n.values)]
+        fig = go.Figure(go.Heatmap(
+            # '<' would be read as an HTML tag by plotly ("<40 years")
+            z=100 * rate.values, x=[str(v).replace("<", "&lt;") for v in rate.columns],
+            y=[str(v).replace("<", "&lt;") for v in rate.index], text=text,
+            texttemplate="%{text}", colorscale="Blues", colorbar={"title": "%", "ticksuffix": "%"},
+            customdata=np.dstack([100 * lo.values, 100 * hi.values]),
+            hovertemplate="<b>%{y} · %{x}</b><br>%{z:.1f}% (95% CI %{customdata[0]:.1f}–%{customdata[1]:.1f}%)"
+                          "<extra></extra>"))
+        fig.update_layout(height=110 + 70 * len(rate), margin={"l": 10, "r": 10, "t": 20, "b": 40},
+                          xaxis_title=cols.replace("_", " "),
+                          yaxis={"title": rows.replace("_", " "), "autorange": "reversed", "automargin": True})
+        st.plotly_chart(fig, width="stretch")
+        st.caption("Each cell: 30-day readmission rate and number of encounters; hover for the 95% Wilson CI. "
+                   "Empty cell = no encounters. Cells with small n are unstable.")
+        return
+
+    label = dims[-1]                      # drill-down: the detailed level; otherwise the only dimension
+    df[label] = df[label].astype(str)
+    df = df.sort_values("rate", ascending=False)
+    st.plotly_chart(rate_chart(df, label, df[label].iloc[0], overall, "all encounters"), width="stretch")
+    st.caption("Bars: 30-day readmission rate with 95% Wilson CI, highest in blue; dashed line: rate in all "
+               f"99,340 encounters ({pct(overall)}). Sorted by rate.")
+
+
+# ===========================================================================
+# Tab 4 — data quality
 # ===========================================================================
 def raw_quality() -> None:
     """Assessment of the raw data before any processing (report Figures 1 and 2)."""
@@ -464,10 +581,13 @@ def data_quality() -> None:
                "hospital identifier or location, so no comparison between hospitals or map is possible.")
 
 
-tab_main, tab_explore, tab_quality = st.tabs(["Main result", "Explore by group", "Data quality"])
+tab_main, tab_explore, tab_olap, tab_quality = st.tabs(
+    ["Main result", "Explore by group", "OLAP queries", "Data quality"])
 with tab_main:
     main_result()
 with tab_explore:
     explore()
+with tab_olap:
+    olap_tab()
 with tab_quality:
     data_quality()
